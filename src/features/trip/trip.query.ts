@@ -35,8 +35,8 @@ export interface TripItem {
   basePrice: number | null;
   priceDetails: string | null;
   paymentConditions: string | null;
-  includedItems: string | null;
-  excludedItems: string | null;
+  includedItems: string[];
+  excludedItems: string[];
   logisticsDetails: string | null;
   availabilityStatus: AvailabilityStatus;
   remainingSpots: number | null;
@@ -57,4 +57,9 @@ export interface TripItineraryOption {
   id: string;
   title: string;
   organizer: { id: string; name: string };
+}
+
+export interface TripSuggestions {
+  includedItems: string[];
+  excludedItems: string[];
 }

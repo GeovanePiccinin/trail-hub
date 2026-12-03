@@ -118,6 +118,7 @@ model Itinerary {
   description            String?
   mainDestination        String?
   additionalDestinations String[]   @default([])
+  attractions            String[]   @default([])
   activityType           String?
   difficulty             Difficulty @default(UNCLASSIFIED)
   difficultyOriginal     String?
@@ -146,8 +147,8 @@ model Trip {
   basePrice             Decimal?           @db.Decimal(12, 2)
   priceDetails          String?
   paymentConditions     String?
-  includedItems         String?
-  excludedItems         String?
+  includedItems         String[]           @default([])
+  excludedItems         String[]           @default([])
   logisticsDetails      String?
   sourceReference       String?
   sourceUrl             String?

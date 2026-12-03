@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import type { Role } from "@/generated/prisma/enums";
+import { TagInput } from "@/components/forms/tag-input";
 import { TextFormField } from "@/components/forms/text-form-field";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -57,6 +58,7 @@ export function ItineraryForm({
       additionalDestinations:
         itinerary?.additionalDestinations.join("\n") ?? "",
       activityType: itinerary?.activityType ?? "",
+      attractions: itinerary?.attractions ?? [],
       difficulty: itinerary?.difficulty ?? "UNCLASSIFIED",
       difficultyOriginal: itinerary?.difficultyOriginal ?? "",
       distanceKm: itinerary?.distanceKm?.toString() ?? "",
@@ -185,6 +187,19 @@ export function ItineraryForm({
             </p>
           )}
         </div>
+        <Controller
+          control={form.control}
+          name="attractions"
+          render={({ field }) => (
+            <TagInput
+              id="itinerary-attractions"
+              label="Atrativos"
+              value={Array.isArray(field.value) ? field.value : []}
+              onChange={field.onChange}
+              disabled={pending}
+            />
+          )}
+        />
         <TextFormField
           form={form}
           name="activityType"

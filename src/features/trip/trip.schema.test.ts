@@ -5,6 +5,7 @@ import {
   updateTripSchema,
 } from "./trip.schema";
 import { createTripSlugBase } from "./trip.slug";
+import { loadTripCatalog } from "./trip-catalog";
 
 describe("trip contracts", () => {
   it("requires exactly one itinerary choice and rejects ownership fields", () => {
@@ -65,6 +66,20 @@ describe("trip contracts", () => {
         false,
       );
     }
+  });
+
+  it("normalizes item chips and loads the runtime catalog", async () => {
+    expect(
+      updateTripSchema.parse({
+        id: "t1",
+        includedItems: [" Transporte ", "transporte", "", "Seguro"],
+      }).includedItems,
+    ).toEqual(["Transporte", "Seguro"]);
+    expect(updateTripSchema.parse({ id: "t1" }).excludedItems).toEqual([]);
+
+    const catalog = await loadTripCatalog();
+    expect(catalog.includedItems).toContain("Transporte");
+    expect(catalog.stops.length).toBeGreaterThan(0);
   });
 
   it("builds stable slugs", () => {

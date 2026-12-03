@@ -149,6 +149,25 @@ export async function listItineraryOptions(
   });
 }
 
+export async function listUsedItems(actor: Actor): Promise<{
+  includedItems: string[];
+  excludedItems: string[];
+}> {
+  return prisma.$transaction(async (tx) => {
+    const scope = await shareActorScope(tx, actor);
+    const records = await tx.trip.findMany({
+      where: { itinerary: ownerWhere(scope) },
+      orderBy: { updatedAt: "desc" },
+      take: 200,
+      select: { includedItems: true, excludedItems: true },
+    });
+    return {
+      includedItems: records.flatMap((record) => record.includedItems),
+      excludedItems: records.flatMap((record) => record.excludedItems),
+    };
+  });
+}
+
 export async function createTrip(
   actor: Actor,
   data: CreateTripData | CreateAdminTripData,

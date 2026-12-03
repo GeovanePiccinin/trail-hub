@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tagList } from "@/lib/tag-list";
 import {
   createAdminItinerarySchema,
   createItinerarySchema,
@@ -81,8 +82,8 @@ const tripFields = {
   basePrice,
   priceDetails: optionalText(5000),
   paymentConditions: optionalText(5000),
-  includedItems: optionalText(5000),
-  excludedItems: optionalText(5000),
+  includedItems: tagList(),
+  excludedItems: tagList(),
   logisticsDetails: optionalText(5000),
   availabilityStatus: z
     .enum(["UNKNOWN", "AVAILABLE", "LAST_SPOTS", "SOLD_OUT"])

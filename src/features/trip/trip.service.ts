@@ -1,6 +1,8 @@
 import type { Role } from "@/generated/prisma/enums";
 import { AuthorizationError } from "@/lib/auth/authorization";
-import type { TripListQuery } from "./trip.query";
+import { normalizeTags } from "@/lib/tag-list";
+import type { TripListQuery, TripSuggestions } from "./trip.query";
+import { loadTripCatalog } from "./trip-catalog";
 import type {
   CreateAdminTripData,
   CreateTripData,
@@ -29,6 +31,24 @@ export async function detail(actor: Actor, id: string) {
 export async function itineraryOptions(actor: Actor) {
   requireSupportedRole(actor);
   return repository.listItineraryOptions(actor);
+}
+
+export async function suggestions(actor: Actor): Promise<TripSuggestions> {
+  requireSupportedRole(actor);
+  const [catalog, used] = await Promise.all([
+    loadTripCatalog(),
+    repository.listUsedItems(actor),
+  ]);
+  return {
+    includedItems: normalizeTags([
+      ...catalog.includedItems,
+      ...used.includedItems,
+    ]),
+    excludedItems: normalizeTags([
+      ...catalog.excludedItems,
+      ...used.excludedItems,
+    ]),
+  };
 }
 
 export async function create(

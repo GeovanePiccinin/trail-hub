@@ -22,6 +22,7 @@ import type { ItineraryOrganizerOption } from "@/features/itinerary/itinerary.qu
 import {
   createTripAction,
   getTripItineraryOptions,
+  getTripSuggestions,
   getTrips,
   updateTripAction,
 } from "./trip.actions";
@@ -84,6 +85,12 @@ export function TripContainer({ role }: { role: Role }) {
     queryKey: ["trip-itinerary-options"],
     queryFn: getTripItineraryOptions,
     enabled: formOpen && !editing,
+    staleTime: 0,
+  });
+  const suggestions = useQuery({
+    queryKey: ["trip-suggestions"],
+    queryFn: getTripSuggestions,
+    enabled: formOpen,
     staleTime: 0,
   });
   const organizers = useQuery<ItineraryOrganizerOption[]>({
@@ -248,6 +255,9 @@ export function TripContainer({ role }: { role: Role }) {
             itinerariesError={!editing && itineraries.isError}
             onRetryItineraries={() => void itineraries.refetch()}
             organizers={organizers.data ?? []}
+            suggestions={
+              suggestions.data ?? { includedItems: [], excludedItems: [] }
+            }
             pending={save.isPending}
             onSubmit={(data) => save.mutate(data)}
             onCancel={() => {
@@ -277,8 +287,8 @@ export function TripContainer({ role }: { role: Role }) {
               ["Preço base", formatPrice(viewing.basePrice)],
               ["Detalhes de preço", viewing.priceDetails ?? "—"],
               ["Condições de pagamento", viewing.paymentConditions ?? "—"],
-              ["Itens inclusos", viewing.includedItems ?? "—"],
-              ["Itens não inclusos", viewing.excludedItems ?? "—"],
+              ["Itens inclusos", viewing.includedItems.join(", ") || "—"],
+              ["Itens não inclusos", viewing.excludedItems.join(", ") || "—"],
               ["Logística", viewing.logisticsDetails ?? "—"],
               [
                 "Disponibilidade",

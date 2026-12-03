@@ -35,6 +35,12 @@ export async function getTripItineraryOptions() {
   );
 }
 
+export async function getTripSuggestions() {
+  return runServerAction("trip.suggestions", async () =>
+    service.suggestions(await requireAuthenticatedActor()),
+  );
+}
+
 export async function createTripAction(input: unknown) {
   return runServerAction("trip.create", async () => {
     const actor = await requireAuthenticatedActor();

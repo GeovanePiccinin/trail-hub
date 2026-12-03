@@ -1,0 +1,26 @@
+{
+  "includedItems": [
+    "Transporte",
+    "Seguro aventura",
+    "Condutor de ecoturismo",
+    "Kit de primeiros socorros",
+    "Colete salva-vidas para empréstimo",
+    "Taxas e entradas dos atrativos",
+    "Café da manhã",
+    "Camping estruturado (barraca e colchão)",
+    "Hospedagem compartilhada"
+  ],
+  "excludedItems": [
+    "Alimentação",
+    "Aluguel de barraca",
+    "Juros do cartão de crédito",
+    "Despesas pessoais"
+  ],
+  "stops": [
+    "Terminal JK - Belo Horizonte",
+    "Minas Shopping",
+    "Praça Louis Ensch",
+    "Praça da Vilma - Contagem",
+    "Shopping Estação"
+  ]
+}

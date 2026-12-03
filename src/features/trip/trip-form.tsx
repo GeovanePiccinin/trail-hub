@@ -2,15 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, Controller, type Resolver } from "react-hook-form";
 import type { Role } from "@/generated/prisma/enums";
+import { TagInput } from "@/components/forms/tag-input";
 import { TextFormField } from "@/components/forms/text-form-field";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ItineraryOrganizerOption } from "@/features/itinerary/itinerary.query";
-import type { TripItem, TripItineraryOption } from "./trip.query";
+import type {
+  TripItem,
+  TripItineraryOption,
+  TripSuggestions,
+} from "./trip.query";
 import { tripFormSchemas, type TripFormInput } from "./trip.schema";
 
 type Mode = "existing" | "new";
@@ -42,8 +47,6 @@ const tripKeys = [
 const textAreas = [
   ["priceDetails", "Detalhes de preço"],
   ["paymentConditions", "Condições de pagamento"],
-  ["includedItems", "Itens inclusos"],
-  ["excludedItems", "Itens não inclusos"],
   ["logisticsDetails", "Logística"],
 ] as const;
 
@@ -55,6 +58,7 @@ export function TripForm({
   itinerariesError,
   onRetryItineraries,
   organizers,
+  suggestions,
   pending,
   onSubmit,
   onCancel,
@@ -66,6 +70,7 @@ export function TripForm({
   itinerariesError: boolean;
   onRetryItineraries: () => void;
   organizers: ItineraryOrganizerOption[];
+  suggestions: TripSuggestions;
   pending: boolean;
   onSubmit: (data: TripSubmission) => void;
   onCancel: () => void;
@@ -90,8 +95,8 @@ export function TripForm({
       basePrice: trip?.basePrice?.toString() ?? "",
       priceDetails: trip?.priceDetails ?? "",
       paymentConditions: trip?.paymentConditions ?? "",
-      includedItems: trip?.includedItems ?? "",
-      excludedItems: trip?.excludedItems ?? "",
+      includedItems: trip?.includedItems ?? [],
+      excludedItems: trip?.excludedItems ?? [],
       logisticsDetails: trip?.logisticsDetails ?? "",
       availabilityStatus: trip?.availabilityStatus ?? "UNKNOWN",
       remainingSpots: trip?.remainingSpots?.toString() ?? "",
@@ -101,6 +106,7 @@ export function TripForm({
         description: "",
         mainDestination: "",
         additionalDestinations: "",
+        attractions: [],
         activityType: "",
         difficulty: "UNCLASSIFIED",
         difficultyOriginal: "",
@@ -280,6 +286,19 @@ export function TripForm({
                         )}
                       />
                     </div>
+                    <Controller
+                      control={form.control}
+                      name="newItinerary.attractions"
+                      render={({ field }) => (
+                        <TagInput
+                          id="trip-new-attractions"
+                          label="Atrativos"
+                          value={Array.isArray(field.value) ? field.value : []}
+                          onChange={field.onChange}
+                          disabled={pending}
+                        />
+                      )}
+                    />
                     <TextFormField
                       form={form}
                       name="newItinerary.activityType"
@@ -383,6 +402,34 @@ export function TripForm({
               )}
             </div>
           ))}
+          <Controller
+            control={form.control}
+            name="includedItems"
+            render={({ field }) => (
+              <TagInput
+                id="trip-includedItems"
+                label="Itens inclusos"
+                value={Array.isArray(field.value) ? field.value : []}
+                onChange={field.onChange}
+                suggestions={suggestions.includedItems}
+                disabled={pending}
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="excludedItems"
+            render={({ field }) => (
+              <TagInput
+                id="trip-excludedItems"
+                label="Itens não inclusos"
+                value={Array.isArray(field.value) ? field.value : []}
+                onChange={field.onChange}
+                suggestions={suggestions.excludedItems}
+                disabled={pending}
+              />
+            )}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="trip-availability">Disponibilidade</Label>

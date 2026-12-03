@@ -186,6 +186,7 @@ function createTripItineraryData() {
     description: null,
     mainDestination: null,
     additionalDestinations: [],
+    attractions: [],
     activityType: null,
     difficulty: "UNCLASSIFIED" as const,
     difficultyOriginal: null,

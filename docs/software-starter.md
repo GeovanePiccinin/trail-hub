@@ -86,6 +86,11 @@ o passeio usa um roteiro existente ou cria um novo na mesma transação. O rotei
 de um passeio não pode ser trocado, e submissão, aprovação e publicação ficam
 para fatias seguintes.
 
+Itens inclusos e não inclusos são listas (chips). As sugestões vêm de
+`config/trip-catalog.json` (inclusos, não inclusos e pontos de embarque), lido
+em tempo de execução e recarregado quando o arquivo muda, somadas aos itens
+já usados pela organização. Edite o arquivo sem recompilar nem alterar o banco.
+
 ## Autenticação e autorização
 
 - O NextAuth usa o provedor de credenciais (e-mail e senha).
