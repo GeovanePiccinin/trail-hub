@@ -57,6 +57,7 @@ export interface CatalogTripCard {
   availability: "UNKNOWN" | "AVAILABLE" | "LAST_SPOTS" | "SOLD_OUT";
   coverImageId: string | null;
   coverAlt: string | null;
+  images: { id: string; alt: string | null }[];
   highlights: string[];
   boarding: string | null;
   organizer: { name: string; slug: string };
@@ -72,7 +73,6 @@ export interface CatalogTripDetail extends Omit<CatalogTripCard, "organizer"> {
   excludedItems: string[];
   logisticsDetails: string | null;
   remainingSpots: number | null;
-  images: { id: string; alt: string | null }[];
   stops: {
     type: "BOARDING" | "DROPOFF" | "STOP";
     name: string;

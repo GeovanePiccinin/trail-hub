@@ -32,7 +32,7 @@ const cardSelect = {
   images: {
     select: { id: true, alt: true },
     orderBy: [{ isCover: "desc" }, { position: "asc" }],
-    take: 1,
+    take: 6,
   },
   stops: {
     where: { type: "BOARDING" },
@@ -91,6 +91,7 @@ function toCard(record: CardRecord): CatalogTripCard {
     availability: record.availabilityStatus,
     coverImageId: record.images[0]?.id ?? null,
     coverAlt: record.images[0]?.alt ?? null,
+    images: record.images,
     highlights: record.includedItems.slice(0, 2),
     boarding: record.stops[0]?.name ?? null,
     organizer: itinerary.organizer,

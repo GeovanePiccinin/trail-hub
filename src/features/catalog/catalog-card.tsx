@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin, Mountain } from "lucide-react";
+import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDeparture, formatDuration, formatPrice } from "./catalog.format";
+import { CardCarousel } from "./image-carousel";
 import { DIFFICULTY_LABEL, type CatalogTripCard } from "./catalog.query";
 
 const DIFFICULTY_STYLE = {
@@ -11,46 +11,6 @@ const DIFFICULTY_STYLE = {
   HARD: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
   UNCLASSIFIED: "bg-muted text-muted-foreground",
 } as const;
-
-export function CatalogImage({
-  imageId,
-  alt,
-  priority,
-  sizes,
-  className,
-}: {
-  imageId: string | null;
-  alt: string;
-  priority?: boolean;
-  sizes: string;
-  className?: string;
-}) {
-  if (!imageId) {
-    return (
-      <div
-        role="img"
-        aria-label={alt}
-        className={cn(
-          "flex size-full items-center justify-center bg-gradient-to-br from-slate-200 to-slate-300 text-slate-500 dark:from-slate-800 dark:to-slate-700",
-          className,
-        )}
-      >
-        <Mountain className="size-10" aria-hidden />
-      </div>
-    );
-  }
-  return (
-    <Image
-      unoptimized
-      fill
-      priority={priority}
-      sizes={sizes}
-      src={`/api/public/trip-images/${imageId}`}
-      alt={alt}
-      className={cn("object-cover", className)}
-    />
-  );
-}
 
 export function AvailabilityBadge({
   availability,
@@ -106,15 +66,11 @@ export function CatalogCard({
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow focus-within:ring-3 focus-within:ring-ring/50 hover:shadow-md">
       <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-        <CatalogImage
-          imageId={trip.coverImageId}
-          alt={trip.coverAlt ?? `Foto de ${trip.title}`}
+        <CardCarousel
+          images={trip.images}
+          title={trip.title}
           priority={priority}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className={cn(
-            "transition-transform duration-300 group-hover:scale-105",
-            soldOut && "grayscale",
-          )}
+          grayscale={soldOut}
         />
         <div className="absolute top-3 left-3">
           <AvailabilityBadge availability={trip.availability} />

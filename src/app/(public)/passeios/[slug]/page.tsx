@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, MessageCircle } from "lucide-react";
 import {
   AvailabilityBadge,
-  CatalogImage,
   DifficultyBadge,
 } from "@/features/catalog/catalog-card";
+import { DetailGallery } from "@/features/catalog/image-carousel";
 import {
   buildWhatsAppLink,
   formatDeparture,
@@ -118,36 +118,12 @@ export default async function TripPage({ params }: { params: Params }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         <div className="grid min-w-0 gap-6">
-          <div className="grid gap-2">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-muted">
-              <CatalogImage
-                imageId={trip.images[0]?.id ?? null}
-                alt={trip.images[0]?.alt ?? `Foto de ${trip.title}`}
-                priority
-                sizes="(min-width: 1024px) 700px, 100vw"
-                className={soldOut ? "grayscale" : undefined}
-              />
-              <div className="absolute top-3 left-3">
-                <AvailabilityBadge availability={trip.availability} />
-              </div>
-            </div>
-            {trip.images.length > 1 ? (
-              <ul className="flex snap-x gap-2 overflow-x-auto pb-1">
-                {trip.images.slice(1).map((image) => (
-                  <li
-                    key={image.id}
-                    className="relative aspect-[4/3] w-28 shrink-0 snap-start overflow-hidden rounded-lg bg-muted sm:w-36"
-                  >
-                    <CatalogImage
-                      imageId={image.id}
-                      alt={image.alt ?? `Foto de ${trip.title}`}
-                      sizes="144px"
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+          <DetailGallery
+            images={trip.images}
+            title={trip.title}
+            grayscale={soldOut}
+            badge={<AvailabilityBadge availability={trip.availability} />}
+          />
 
           <header className="grid gap-2">
             {trip.destination ? (
