@@ -90,6 +90,23 @@ Itens inclusos e não inclusos são listas (chips). As sugestões vêm de
 `config/trip-catalog.json` (inclusos, não inclusos e pontos de embarque), lido
 em tempo de execução e recarregado quando o arquivo muda, somadas aos itens
 já usados pela organização. Edite o arquivo sem recompilar nem alterar o banco.
+Pagamento também usa chips (`paymentConditions` no catálogo).
+
+Cada campo do formulário tem uma dica (tooltip). O passeio tem paradas
+(embarque, desembarque e parada, com horário), guias (feature `guide`, com
+e-mail e Cadastur internos; é possível cadastrar um guia dentro do passeio) e o
+botão "Duplicar", que abre o cadastro pré-preenchido sem datas, horários,
+vagas e status.
+
+Imagens do passeio (JPEG, PNG ou WebP, até 5 MB, no máximo 10, com capa) são
+enviadas na edição por `POST /api/trips/[id]/images` e lidas por
+`GET /api/trip-images/[id]`, ambos com autorização no servidor. O tipo é
+detectado pelo conteúdo. O armazenamento fica atrás de `src/lib/storage`: em
+desenvolvimento usa a pasta `.storage/` (ignorada pelo git; altere com
+`STORAGE_LOCAL_DIR`); `STORAGE_DRIVER` seleciona o provedor, e um driver de
+nuvem deve ser adicionado em `getStorage()`. As imagens ainda são visíveis
+apenas a usuários autenticados com acesso ao passeio; a exibição pública virá
+com o catálogo.
 
 ## Autenticação e autorização
 

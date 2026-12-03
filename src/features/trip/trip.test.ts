@@ -2,6 +2,9 @@
  * @vitest-environment node
  */
 import { randomUUID } from "node:crypto";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import * as itineraryService from "@/features/itinerary/itinerary.service";
@@ -14,6 +17,7 @@ import {
   updateTripSchema,
 } from "./trip.schema";
 import * as service from "./trip.service";
+import * as imageService from "./trip-image.service";
 
 describe("trip management", () => {
   const suffix = randomUUID();
@@ -63,6 +67,7 @@ describe("trip management", () => {
       where: {
         OR: [
           { entity: "Trip", entityId: { in: tripIds } },
+          { entity: "TripImage", actorId: { in: userIds } },
           { entity: "Itinerary", entityId: { in: itineraryIds } },
         ],
       },
@@ -234,6 +239,67 @@ describe("trip management", () => {
     await expect(guideService.detail(organizers[0], foreign)).rejects.toThrow(
       "Guia não encontrado",
     );
+  });
+
+  it("stores trip images with validation, cover handling and scoping", async () => {
+    const storageDir = await mkdtemp(path.join(tmpdir(), "trip-images-"));
+    process.env.STORAGE_LOCAL_DIR = storageDir;
+    try {
+      const tripId = await service.create(
+        organizers[0],
+        createTripSchema.parse({ newItinerary: { title: `Images ${suffix}` } }),
+      );
+      tripIds.push(tripId);
+      const png = Buffer.concat([
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+        Buffer.alloc(16),
+      ]);
+
+      await expect(
+        imageService.upload(
+          organizers[0],
+          tripId,
+          Buffer.from("not an image"),
+          null,
+        ),
+      ).rejects.toThrow("JPEG, PNG ou WebP");
+      await expect(
+        imageService.upload(organizers[1], tripId, png, null),
+      ).rejects.toThrow("Passeio não encontrado");
+
+      const first = await imageService.upload(
+        organizers[0],
+        tripId,
+        png,
+        "Vista",
+      );
+      const second = await imageService.upload(
+        organizers[0],
+        tripId,
+        png,
+        null,
+      );
+      expect(first.isCover).toBe(true);
+      expect(second.isCover).toBe(false);
+      expect((await readdir(storageDir)).length).toBe(2);
+
+      await expect(
+        imageService.file(organizers[1], first.id),
+      ).resolves.toBeNull();
+      await expect(
+        imageService.file(organizers[0], first.id),
+      ).resolves.toMatchObject({
+        contentType: "image/png",
+      });
+
+      await imageService.remove(organizers[0], first.id);
+      const remaining = await imageService.list(organizers[0], tripId);
+      expect(remaining).toEqual([{ id: second.id, alt: null, isCover: true }]);
+      expect((await readdir(storageDir)).length).toBe(1);
+    } finally {
+      delete process.env.STORAGE_LOCAL_DIR;
+      await rm(storageDir, { recursive: true, force: true });
+    }
   });
 });
 

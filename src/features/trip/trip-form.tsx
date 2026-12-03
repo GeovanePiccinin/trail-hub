@@ -19,6 +19,7 @@ import type {
   TripSuggestions,
 } from "./trip.query";
 import { TripStopsField } from "./trip-stops-field";
+import { TripImagesField } from "./trip-images-field";
 import { GuidePicker, type NewGuideInput } from "./guide-picker";
 import type { GuideOption } from "@/features/guide/guide.query";
 import { tripFormSchemas, type TripFormInput } from "./trip.schema";
@@ -62,6 +63,7 @@ const tripHints = {
   stops:
     "Locais de embarque, desembarque e paradas no caminho, com horário previsto.",
   guides: "Guias que conduzem este passeio. Cadastre novos em Guias.",
+  images: "Fotos do passeio. A capa aparece primeiro no catálogo.",
   basePrice: "Valor de referência por pessoa, em reais.",
   priceDetails:
     "Variações de preço, como camping, hospedagem ou desconto promocional.",
@@ -512,6 +514,13 @@ export function TripForm({
               />
             )}
           />
+          {trip ? (
+            <TripImagesField tripId={trip.id} hint={tripHints.images} />
+          ) : (
+            <p className="text-muted-foreground text-xs">
+              Imagens: salve o passeio e use Editar para adicioná-las.
+            </p>
+          )}
           <div className="space-y-3">
             <FieldHint hint={tripHints.format}>
               <Label htmlFor="trip-format">Formato</Label>

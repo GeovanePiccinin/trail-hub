@@ -197,6 +197,7 @@ model Trip {
   reviewedBy User?     @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
   stops      TripStop[]
   guides     TripGuide[]
+  images     TripImage[]
 
   @@index([itineraryId])
   @@index([reviewedById])
@@ -223,6 +224,23 @@ model TripStop {
 
   @@index([tripId])
   @@map("trip_stops")
+}
+
+model TripImage {
+  id          String   @id @default(cuid())
+  tripId      String
+  storageKey  String   @unique
+  contentType String
+  size        Int
+  alt         String?
+  isCover     Boolean  @default(false)
+  position    Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_images")
 }
 
 model ExampleItem {
