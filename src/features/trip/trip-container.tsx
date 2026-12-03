@@ -69,6 +69,7 @@ export function TripContainer({ role }: { role: Role }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<TripItem>();
   const [viewing, setViewing] = useState<TripItem>();
+  const [duplicating, setDuplicating] = useState<TripItem>();
   const sort = controls.sorting[0];
   const sortBy: SortField =
     sort?.id === "createdAt" || sort?.id === "updatedAt"
@@ -127,6 +128,7 @@ export function TripContainer({ role }: { role: Role }) {
       toast.success(editing ? "Passeio atualizado." : "Passeio cadastrado.");
       setFormOpen(false);
       setEditing(undefined);
+      setDuplicating(undefined);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["trips"] }),
         queryClient.invalidateQueries({ queryKey: ["itineraries"] }),
@@ -176,6 +178,17 @@ export function TripContainer({ role }: { role: Role }) {
             type="button"
             variant="ghost"
             onClick={() => {
+              setEditing(undefined);
+              setDuplicating(row.original);
+              setFormOpen(true);
+            }}
+          >
+            Duplicar
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
               setEditing(row.original);
               setFormOpen(true);
             }}
@@ -195,6 +208,7 @@ export function TripContainer({ role }: { role: Role }) {
             type="button"
             onClick={() => {
               setEditing(undefined);
+              setDuplicating(undefined);
               setFormOpen(true);
             }}
           >
@@ -251,16 +265,30 @@ export function TripContainer({ role }: { role: Role }) {
         onOpenChange={(open) => {
           if (!open && save.isPending) return;
           setFormOpen(open);
-          if (!open) setEditing(undefined);
+          if (!open) {
+            setEditing(undefined);
+            setDuplicating(undefined);
+          }
         }}
-        title={editing ? "Editar passeio" : "Novo passeio"}
-        description="Informe os dados conhecidos. O passeio é salvo como rascunho."
+        title={
+          editing
+            ? "Editar passeio"
+            : duplicating
+              ? "Duplicar passeio"
+              : "Novo passeio"
+        }
+        description={
+          duplicating
+            ? "Dados copiados do passeio original, sem datas. Informe as novas datas. O passeio é salvo como rascunho."
+            : "Informe os dados conhecidos. O passeio é salvo como rascunho."
+        }
       >
         {formOpen && (
           <TripForm
-            key={editing?.id ?? "new"}
+            key={editing?.id ?? (duplicating ? `dup-${duplicating.id}` : "new")}
             role={role}
             trip={editing}
+            template={duplicating}
             itineraries={itineraries.data ?? []}
             itinerariesPending={!editing && itineraries.isPending}
             itinerariesError={!editing && itineraries.isError}
@@ -285,6 +313,7 @@ export function TripContainer({ role }: { role: Role }) {
             onCancel={() => {
               setFormOpen(false);
               setEditing(undefined);
+              setDuplicating(undefined);
             }}
           />
         )}

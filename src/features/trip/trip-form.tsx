@@ -84,6 +84,7 @@ const textAreas = [
 export function TripForm({
   role,
   trip,
+  template,
   itineraries,
   itinerariesPending,
   itinerariesError,
@@ -98,6 +99,7 @@ export function TripForm({
 }: {
   role: Role;
   trip?: TripItem;
+  template?: TripItem;
   itineraries: TripItineraryOption[];
   itinerariesPending: boolean;
   itinerariesError: boolean;
@@ -123,6 +125,7 @@ export function TripForm({
       ) as unknown as Resolver<TripFormInput>,
     [mode, trip],
   );
+  const base = trip ?? template;
   const form = useForm<TripFormInput>({
     resolver,
     defaultValues: {
@@ -131,22 +134,22 @@ export function TripForm({
       departureAt: trip?.departureAt ?? "",
       returnAt: trip?.returnAt ?? "",
       stops:
-        trip?.stops.map((stop) => ({
+        base?.stops.map((stop) => ({
           ...stop,
           time: stop.time ?? "",
           notes: stop.notes ?? "",
         })) ?? [],
-      guideIds: trip?.guides.map((guide) => guide.id) ?? [],
-      format: trip?.format ?? "",
-      basePrice: trip?.basePrice?.toString() ?? "",
-      priceDetails: trip?.priceDetails ?? "",
-      paymentConditions: trip?.paymentConditions ?? [],
-      includedItems: trip?.includedItems ?? [],
-      excludedItems: trip?.excludedItems ?? [],
-      logisticsDetails: trip?.logisticsDetails ?? "",
+      guideIds: base?.guides.map((guide) => guide.id) ?? [],
+      format: base?.format ?? "",
+      basePrice: base?.basePrice?.toString() ?? "",
+      priceDetails: base?.priceDetails ?? "",
+      paymentConditions: base?.paymentConditions ?? [],
+      includedItems: base?.includedItems ?? [],
+      excludedItems: base?.excludedItems ?? [],
+      logisticsDetails: base?.logisticsDetails ?? "",
       availabilityStatus: trip?.availabilityStatus ?? "UNKNOWN",
       remainingSpots: trip?.remainingSpots?.toString() ?? "",
-      itineraryId: "",
+      itineraryId: template?.itineraryId ?? "",
       newItinerary: {
         title: "",
         description: "",
