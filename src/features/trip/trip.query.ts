@@ -42,6 +42,7 @@ export interface TripItem {
   departureAt: string | null;
   returnAt: string | null;
   stops: TripStopItem[];
+  guides: { id: string; name: string }[];
   format: TripFormat | null;
   basePrice: number | null;
   priceDetails: string | null;

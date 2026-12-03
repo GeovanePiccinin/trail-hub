@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, Controller, type Resolver } from "react-hook-form";
+import { useForm, useWatch, Controller, type Resolver } from "react-hook-form";
 import type { Role } from "@/generated/prisma/enums";
 import { TagInput } from "@/components/forms/tag-input";
 import { FieldHint } from "@/components/forms/field-hint";
@@ -19,6 +19,8 @@ import type {
   TripSuggestions,
 } from "./trip.query";
 import { TripStopsField } from "./trip-stops-field";
+import { GuidePicker } from "./guide-picker";
+import type { GuideOption } from "@/features/guide/guide.query";
 import { tripFormSchemas, type TripFormInput } from "./trip.schema";
 
 type Mode = "existing" | "new";
@@ -39,6 +41,7 @@ const tripKeys = [
   "departureAt",
   "returnAt",
   "stops",
+  "guideIds",
   "format",
   "basePrice",
   "priceDetails",
@@ -58,6 +61,7 @@ const tripHints = {
   returnAt: "Data e hora previstas para o retorno (horário de Brasília).",
   stops:
     "Locais de embarque, desembarque e paradas no caminho, com horário previsto.",
+  guides: "Guias que conduzem este passeio. Cadastre novos em Guias.",
   basePrice: "Valor de referência por pessoa, em reais.",
   priceDetails:
     "Variações de preço, como camping, hospedagem ou desconto promocional.",
@@ -86,6 +90,7 @@ export function TripForm({
   onRetryItineraries,
   organizers,
   suggestions,
+  guideOptions,
   pending,
   onSubmit,
   onCancel,
@@ -98,6 +103,7 @@ export function TripForm({
   onRetryItineraries: () => void;
   organizers: ItineraryOrganizerOption[];
   suggestions: TripSuggestions;
+  guideOptions: GuideOption[];
   pending: boolean;
   onSubmit: (data: TripSubmission) => void;
   onCancel: () => void;
@@ -126,6 +132,7 @@ export function TripForm({
           time: stop.time ?? "",
           notes: stop.notes ?? "",
         })) ?? [],
+      guideIds: trip?.guides.map((guide) => guide.id) ?? [],
       format: trip?.format ?? "",
       basePrice: trip?.basePrice?.toString() ?? "",
       priceDetails: trip?.priceDetails ?? "",
@@ -153,6 +160,27 @@ export function TripForm({
   });
 
   const needsOrganizer = role === "ADMIN" && !trip && mode === "new";
+  const selectedItineraryId = useWatch({
+    control: form.control,
+    name: "itineraryId",
+  });
+  const newOrganizerId = useWatch({
+    control: form.control,
+    name: "newItinerary.organizerId",
+  });
+  const guideOrganizerId = trip
+    ? trip.itinerary.organizerId
+    : mode === "existing"
+      ? itineraries.find((item) => item.id === selectedItineraryId)?.organizer
+          .id
+      : role === "ADMIN"
+        ? newOrganizerId || undefined
+        : undefined;
+  const availableGuides = guideOptions.filter(
+    (guide) =>
+      role !== "ADMIN" ||
+      (guideOrganizerId && guide.organizerId === guideOrganizerId),
+  );
   const canSave =
     !pending && (trip || (!itinerariesPending && !itinerariesError));
 
@@ -160,6 +188,9 @@ export function TripForm({
     const values = form.getValues();
     const payload: TripSubmission = {};
     for (const key of tripKeys) payload[key] = values[key];
+    payload.guideIds = (values.guideIds ?? []).filter((id) =>
+      availableGuides.some((guide) => guide.id === id),
+    );
     if (trip) {
       onSubmit(payload);
       return;
@@ -182,13 +213,13 @@ export function TripForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(submit)} className="space-y-6">
         {trip ? (
           <p className="text-sm">
             Roteiro: {trip.itinerary.title} ({trip.itinerary.organizer.name})
           </p>
         ) : (
-          <fieldset className="space-y-3 rounded-md border p-3">
+          <fieldset className="space-y-5 rounded-md border p-5">
             <legend className="px-1 text-sm font-medium">Roteiro</legend>
             {itinerariesPending && (
               <p className="text-sm text-muted-foreground">
@@ -237,7 +268,7 @@ export function TripForm({
                 )}
 
                 {mode === "existing" && (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <FieldHint hint={tripHints.itinerary}>
                       <Label htmlFor="trip-itinerary">Roteiro</Label>
                     </FieldHint>
@@ -265,9 +296,9 @@ export function TripForm({
                 )}
 
                 {mode === "new" && (
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     {needsOrganizer && (
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <FieldHint hint={tripHints.organizer}>
                           <Label htmlFor="trip-organizer">Organização</Label>
                         </FieldHint>
@@ -305,7 +336,7 @@ export function TripForm({
                       hint={itineraryHints.mainDestination}
                       disabled={pending}
                     />
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <FieldHint hint={itineraryHints.description}>
                         <Label htmlFor="trip-new-description">
                           Descrição do roteiro
@@ -317,7 +348,7 @@ export function TripForm({
                         {...form.register("newItinerary.description")}
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <FieldHint hint={itineraryHints.additionalDestinations}>
                         <Label htmlFor="trip-new-additional">
                           Destinos adicionais (um por linha)
@@ -352,7 +383,7 @@ export function TripForm({
                       hint={itineraryHints.activityType}
                       disabled={pending}
                     />
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <FieldHint hint={itineraryHints.difficulty}>
                         <Label htmlFor="trip-new-difficulty">Dificuldade</Label>
                       </FieldHint>
@@ -401,7 +432,7 @@ export function TripForm({
           </fieldset>
         )}
 
-        <fieldset className="space-y-4 rounded-md border p-3">
+        <fieldset className="space-y-6 rounded-md border p-5">
           <legend className="px-1 text-sm font-medium">Passeio</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextFormField
@@ -447,7 +478,25 @@ export function TripForm({
             hint={tripHints.stops}
             disabled={pending}
           />
-          <div className="space-y-2">
+          <Controller
+            control={form.control}
+            name="guideIds"
+            render={({ field }) => (
+              <GuidePicker
+                guides={availableGuides}
+                value={Array.isArray(field.value) ? field.value : []}
+                onChange={field.onChange}
+                hint={tripHints.guides}
+                emptyMessage={
+                  role === "ADMIN" && !guideOrganizerId
+                    ? "Selecione o roteiro ou a organização para ver os guias."
+                    : "Nenhum guia cadastrado. Cadastre em Guias."
+                }
+                disabled={pending}
+              />
+            )}
+          />
+          <div className="space-y-3">
             <FieldHint hint={tripHints.format}>
               <Label htmlFor="trip-format">Formato</Label>
             </FieldHint>
@@ -471,7 +520,7 @@ export function TripForm({
             disabled={pending}
           />
           {textAreas.map(([name, label]) => (
-            <div key={name} className="space-y-2">
+            <div key={name} className="space-y-3">
               <FieldHint hint={tripHints[name]}>
                 <Label htmlFor={`trip-${name}`}>{label}</Label>
               </FieldHint>
@@ -533,7 +582,7 @@ export function TripForm({
             )}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
+            <div className="space-y-3">
               <FieldHint hint={tripHints.availabilityStatus}>
                 <Label htmlFor="trip-availability">Disponibilidade</Label>
               </FieldHint>

@@ -20,6 +20,7 @@ describe("role-aware navigation", () => {
       "/organizers",
       "/organizer-accounts",
       "/itineraries",
+      "/guides",
       "/trips",
     ]);
   });

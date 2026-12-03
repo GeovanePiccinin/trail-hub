@@ -84,7 +84,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
 
   return (
     <FormItemContext.Provider value={{ id }}>
-      <div className={cn("space-y-2", className)} {...props} />
+      <div className={cn("space-y-3", className)} {...props} />
     </FormItemContext.Provider>
   );
 }

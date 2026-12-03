@@ -19,7 +19,7 @@ export function FieldHint({
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<span className="w-fit cursor-help" />}
+        render={<span className="block w-fit cursor-help" />}
         delay={300}
       >
         {children}

@@ -41,6 +41,10 @@ const select = {
   },
   format: true,
   basePrice: true,
+  guides: {
+    orderBy: { guide: { name: "asc" } },
+    select: { guide: { select: { id: true, name: true } } },
+  },
   priceDetails: true,
   paymentConditions: true,
   includedItems: true,
@@ -78,6 +82,7 @@ function toLocalDateTime(date: Date | null): string | null {
 function toItem(record: TripRecord): TripItem {
   return {
     ...record,
+    guides: record.guides.map(({ guide }) => guide),
     startDate: toDay(record.startDate),
     endDate: toDay(record.endDate),
     departureAt: toLocalDateTime(record.departureAt),
@@ -87,7 +92,7 @@ function toItem(record: TripRecord): TripItem {
   };
 }
 
-function tripFields(data: Omit<UpdateTripData, "id" | "stops">) {
+function tripFields(data: Omit<UpdateTripData, "id" | "stops" | "guideIds">) {
   return {
     startDate: data.startDate,
     endDate: data.endDate,
@@ -112,6 +117,30 @@ function stopRows(tripId: string, stops: TripStopItem[]) {
     position,
     ...stop,
   }));
+}
+
+async function replaceGuides(
+  tx: Prisma.TransactionClient,
+  tripId: string,
+  itineraryId: string,
+  guideIds: string[],
+): Promise<void> {
+  if (guideIds.length > 0) {
+    const itinerary = await tx.itinerary.findUniqueOrThrow({
+      where: { id: itineraryId },
+      select: { organizerId: true },
+    });
+    const valid = await tx.guide.count({
+      where: { id: { in: guideIds }, organizerId: itinerary.organizerId },
+    });
+    if (valid !== guideIds.length) throw new DomainError("Guia inválido.");
+  }
+  await tx.tripGuide.deleteMany({ where: { tripId } });
+  if (guideIds.length > 0) {
+    await tx.tripGuide.createMany({
+      data: guideIds.map((guideId) => ({ tripId, guideId })),
+    });
+  }
 }
 
 export async function listTrips(
@@ -205,7 +234,7 @@ export async function createTrip(
   actor: Actor,
   data: CreateTripData | CreateAdminTripData,
 ): Promise<string> {
-  const { itineraryId, newItinerary, stops, ...fields } = data;
+  const { itineraryId, newItinerary, stops, guideIds, ...fields } = data;
 
   return prisma.$transaction(async (tx) => {
     const scope = await lockActorScope(tx, actor);
@@ -251,6 +280,7 @@ export async function createTrip(
         if (stops.length > 0) {
           await tx.tripStop.createMany({ data: stopRows(id, stops) });
         }
+        await replaceGuides(tx, id, resolvedItineraryId, guideIds);
         await writeAuditLog(
           { actorId: actor.id, action: "create", entity: "Trip", entityId: id },
           tx,
@@ -266,18 +296,19 @@ export async function updateTrip(
   actor: Actor,
   input: UpdateTripData,
 ): Promise<void> {
-  const { id, stops, ...data } = input;
+  const { id, stops, guideIds, ...data } = input;
 
   await prisma.$transaction(async (tx) => {
     const scope = await lockActorScope(tx, actor);
     await tx.$queryRaw`SELECT "id" FROM "trips" WHERE "id" = ${id} FOR UPDATE`;
     const trip = await tx.trip.findFirst({
       where: { id, itinerary: ownerWhere(scope) },
-      select: { id: true },
+      select: { id: true, itineraryId: true },
     });
     if (!trip) throw new DomainError("Passeio não encontrado.");
 
     await tx.trip.update({ where: { id }, data: tripFields(data) });
+    await replaceGuides(tx, id, trip.itineraryId, guideIds);
     await tx.tripStop.deleteMany({ where: { tripId: id } });
     if (stops.length > 0) {
       await tx.tripStop.createMany({ data: stopRows(id, stops) });

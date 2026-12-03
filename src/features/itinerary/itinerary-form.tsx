@@ -94,9 +94,9 @@ export function ItineraryForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(submit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(submit)} className="space-y-6">
         {role === "ADMIN" && !itinerary && (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <Label htmlFor="itinerary-organizer">Organização</Label>
             <select
               id="itinerary-organizer"
@@ -156,7 +156,7 @@ export function ItineraryForm({
           hint={itineraryHints.title}
           disabled={pending}
         />
-        <div className="space-y-2">
+        <div className="space-y-3">
           <FieldHint hint={itineraryHints.description}>
             <Label htmlFor="itinerary-description">Descrição</Label>
           </FieldHint>
@@ -178,7 +178,7 @@ export function ItineraryForm({
           hint={itineraryHints.mainDestination}
           disabled={pending}
         />
-        <div className="space-y-2">
+        <div className="space-y-3">
           <FieldHint hint={itineraryHints.additionalDestinations}>
             <Label htmlFor="itinerary-additional-destinations">
               Destinos adicionais (um por linha)
@@ -216,7 +216,7 @@ export function ItineraryForm({
           hint={itineraryHints.activityType}
           disabled={pending}
         />
-        <div className="space-y-2">
+        <div className="space-y-3">
           <FieldHint hint={itineraryHints.difficulty}>
             <Label htmlFor="itinerary-difficulty">Dificuldade</Label>
           </FieldHint>

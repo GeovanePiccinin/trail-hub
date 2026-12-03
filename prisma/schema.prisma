@@ -107,8 +107,37 @@ model Organizer {
 
   users       User[]
   itineraries Itinerary[]
+  guides      Guide[]
 
   @@map("organizers")
+}
+
+model Guide {
+  id          String   @id @default(cuid())
+  organizerId String
+  name        String
+  email       String?
+  cadastur    String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  organizer Organizer   @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  trips     TripGuide[]
+
+  @@index([organizerId])
+  @@map("guides")
+}
+
+model TripGuide {
+  tripId  String
+  guideId String
+
+  trip  Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  guide Guide @relation(fields: [guideId], references: [id], onDelete: Restrict)
+
+  @@id([tripId, guideId])
+  @@index([guideId])
+  @@map("trip_guides")
 }
 
 model Itinerary {
@@ -167,6 +196,7 @@ model Trip {
   itinerary  Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Restrict)
   reviewedBy User?     @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
   stops      TripStop[]
+  guides     TripGuide[]
 
   @@index([itineraryId])
   @@index([reviewedById])

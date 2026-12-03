@@ -18,6 +18,7 @@ import { SearchInput } from "@/components/search-input/search-input";
 import { Button } from "@/components/ui/button";
 import { useListControls } from "@/hooks/use-list-controls";
 import { getItineraryOrganizerOptions } from "@/features/itinerary/itinerary.actions";
+import { getGuideOptions } from "@/features/guide/guide.actions";
 import type { ItineraryOrganizerOption } from "@/features/itinerary/itinerary.query";
 import {
   createTripAction,
@@ -91,6 +92,12 @@ export function TripContainer({ role }: { role: Role }) {
   const suggestions = useQuery({
     queryKey: ["trip-suggestions"],
     queryFn: getTripSuggestions,
+    enabled: formOpen,
+    staleTime: 0,
+  });
+  const guideOptions = useQuery({
+    queryKey: ["guide-options"],
+    queryFn: getGuideOptions,
     enabled: formOpen,
     staleTime: 0,
   });
@@ -264,6 +271,7 @@ export function TripContainer({ role }: { role: Role }) {
                 stops: [],
               }
             }
+            guideOptions={guideOptions.data ?? []}
             pending={save.isPending}
             onSubmit={(data) => save.mutate(data)}
             onCancel={() => {
@@ -291,6 +299,10 @@ export function TripContainer({ role }: { role: Role }) {
               ["Fim", formatDate(viewing.endDate)],
               ["Saída", viewing.departureAt?.replace("T", " ") ?? "—"],
               ["Retorno", viewing.returnAt?.replace("T", " ") ?? "—"],
+              [
+                "Guias responsáveis",
+                viewing.guides.map((guide) => guide.name).join(", ") || "—",
+              ],
               [
                 "Embarque, desembarque e paradas",
                 viewing.stops

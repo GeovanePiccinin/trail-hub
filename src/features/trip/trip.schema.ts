@@ -117,6 +117,11 @@ const tripFields = {
   departureAt: optionalDateTime,
   returnAt: optionalDateTime,
   stops: z.array(stopSchema).max(30).default([]),
+  guideIds: z
+    .array(id)
+    .max(20)
+    .default([])
+    .transform((ids) => [...new Set(ids)]),
   format: z
     .enum(["DAY_TRIP", "MULTI_DAY", ""])
     .nullish()

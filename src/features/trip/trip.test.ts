@@ -5,6 +5,8 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import * as itineraryService from "@/features/itinerary/itinerary.service";
+import * as guideService from "@/features/guide/guide.service";
+import { createGuideSchema } from "@/features/guide/guide.schema";
 import { createAdminItinerarySchema } from "@/features/itinerary/itinerary.schema";
 import {
   createAdminTripSchema,
@@ -69,6 +71,16 @@ describe("trip management", () => {
       where: { itineraryId: { in: itineraryIds } },
     });
     await prisma.itinerary.deleteMany({ where: { id: { in: itineraryIds } } });
+    const guides = await prisma.guide.findMany({
+      where: { organizerId: { in: organizerIds } },
+      select: { id: true },
+    });
+    await prisma.auditLog.deleteMany({
+      where: { entity: "Guide", entityId: { in: guides.map((g) => g.id) } },
+    });
+    await prisma.guide.deleteMany({
+      where: { organizerId: { in: organizerIds } },
+    });
     await prisma.user.deleteMany({
       where: { id: { in: [adminId, ...userIds] } },
     });
@@ -187,6 +199,41 @@ describe("trip management", () => {
       createAdminTripSchema.safeParse({ newItinerary: { title: "No owner" } })
         .success,
     ).toBe(false);
+  });
+
+  it("links guides of the same organization only", async () => {
+    const own = await guideService.create(
+      organizers[0],
+      createGuideSchema.parse({ name: "Guia A", email: "a@example.test" }),
+    );
+    const foreign = await guideService.create(
+      organizers[1],
+      createGuideSchema.parse({ name: "Guia B" }),
+    );
+    const ownOptions = await guideService.options(organizers[0]);
+    expect(ownOptions.map((guide) => guide.id)).toEqual([own]);
+
+    const tripId = await service.create(
+      organizers[0],
+      createTripSchema.parse({
+        guideIds: [own],
+        newItinerary: { title: `Guides ${suffix}` },
+      }),
+    );
+    tripIds.push(tripId);
+    await expect(service.detail(organizers[0], tripId)).resolves.toMatchObject({
+      guides: [{ id: own, name: "Guia A" }],
+    });
+
+    await expect(
+      service.update(
+        organizers[0],
+        updateTripSchema.parse({ id: tripId, guideIds: [foreign] }),
+      ),
+    ).rejects.toThrow("Guia inválido");
+    await expect(guideService.detail(organizers[0], foreign)).rejects.toThrow(
+      "Guia não encontrado",
+    );
   });
 });
 
