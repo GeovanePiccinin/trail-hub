@@ -1,11 +1,15 @@
 import type { LucideIcon } from "lucide-react";
-import { Boxes, LayoutDashboard, Users } from "lucide-react";
+import type { Role } from "@/generated/prisma/enums";
+import { Boxes, LayoutDashboard, Map, Users } from "lucide-react";
 
 export interface NavigationItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  roles?: readonly Role[];
 }
+
+const adminOnly: readonly Role[] = ["ADMIN"];
 
 export const navigationItems: NavigationItem[] = [
   {
@@ -17,15 +21,29 @@ export const navigationItems: NavigationItem[] = [
     label: "Itens de exemplo",
     href: "/example-items",
     icon: Boxes,
+    roles: adminOnly,
   },
   {
     label: "Organizadores",
     href: "/organizers",
     icon: Users,
+    roles: adminOnly,
   },
   {
     label: "Contas de organizadores",
     href: "/organizer-accounts",
     icon: Users,
+    roles: adminOnly,
+  },
+  {
+    label: "Roteiros",
+    href: "/itineraries",
+    icon: Map,
   },
 ];
+
+export function getNavigationItems(role: Role): NavigationItem[] {
+  return navigationItems.filter(
+    (item) => !item.roles || item.roles.includes(role),
+  );
+}

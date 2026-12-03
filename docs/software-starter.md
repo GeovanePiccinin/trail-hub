@@ -10,7 +10,8 @@ produtos anteriores.
 
 O dashboard e `ExampleItem` demonstram componentes do starter. A feature
 `organizer` implementa a F01 do Trekking Hub e serve de referência para novas
-features com camada de serviço.
+features com camada de serviço. A feature `itinerary` implementa a gestão de
+roteiros com autorização por organização.
 
 ## Stack e arquitetura
 
@@ -31,6 +32,7 @@ src/
   features/
     example-item/      Schema, Server Actions, repository, UI e testes do CRUD
     organizer/         Schema, Actions, Service, Repository, UI e testes da F01
+    itinerary/         Schema, Actions, Service, Repository, UI e testes de roteiros
   generated/prisma/    Prisma Client gerado; não editar manualmente
   hooks/               Hooks compartilhados, como controles de listagem
   lib/
@@ -70,6 +72,12 @@ seus schemas, ações, consultas, acesso a dados, componentes e testes juntos em
 Repository → Prisma. `ExampleItem` permanece referência de componentes e não
 foi refatorado para esse fluxo. O Plop é restrito a modelos explicitamente aprovados em sua política; o código
 gerado precisa de revisão e testes de autorização.
+
+`itinerary` permite ao ADMIN gerenciar roteiros de todas as organizações e ao
+ORGANIZER apenas os roteiros da organização vinculada à conta. A propriedade é
+derivada e verificada no servidor; a interface não permite transferir roteiros.
+Não há exclusão física. Um roteiro com passeios associados não pode ser editado;
+cadastre outro para preservar o histórico.
 
 ## Autenticação e autorização
 

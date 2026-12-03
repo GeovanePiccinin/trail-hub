@@ -12,7 +12,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      <Sidebar />
+      <Sidebar role={user.role} />
 
       <div className="pl-64 transition-[padding] duration-200 [aside.w-16+&]:pl-16 flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center border-b px-6">

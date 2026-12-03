@@ -6,7 +6,8 @@ import { LogOut, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { useTheme } from "next-themes";
 
-import { navigationItems } from "@/config/navigation";
+import type { Role } from "@/generated/prisma/enums";
+import { getNavigationItems } from "@/config/navigation";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -15,9 +16,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export function Sidebar() {
+export function Sidebar({ role }: { role: Role }) {
   const [collapsed, setCollapsed] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
+  const navigationItems = getNavigationItems(role);
 
   const isDark = resolvedTheme === "dark";
 

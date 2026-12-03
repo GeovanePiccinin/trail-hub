@@ -150,7 +150,7 @@ Publicação não cria anúncio nem outra entidade. O catálogo e a agenda indiv
 - Preço de referência deve ser o menor valor anunciado aplicável e conhecido; preço desconhecido fica fora de filtro monetário estrito. Não presumir vigência de lote nem inclusão de extras. Ordenar desconhecidos ao final.
 - Duração pode ser calculada a partir das datas civis (dias inclusivos), sem confundir com duração logística; ratificar regra na especificação.
 - Roteiro é específico de um organizador; dois organizadores que oferecem a mesma travessia podem ter roteiros distintos. Não tornar título único globalmente.
-- Não alterar o organizador de um roteiro com passeios associados silenciosamente. Alterações materiais em roteiros com passeios publicados/históricos devem gerar novo roteiro ou passar por revisão explícita dos passeios afetados. Proposta inicial: novo roteiro para preservar a descrição histórica; versionamento sofisticado fora de I01.
+- Decisão ratificada em 03/12/2026: não editar um roteiro depois que qualquer passeio estiver associado a ele; criar outro roteiro para preservar o histórico. A operação verifica essa condição sob lock transacional. Não transferir roteiros entre organizadores nem implementar versionamento nesta fatia.
 - Datas, preço, disponibilidade e condições comerciais são próprios do passeio. Se distância, dificuldade ou destino mudarem substancialmente em uma edição, cadastrar roteiro distinto inicialmente.
 - Não impor unicidade por roteiro + data: podem existir saídas distintas no mesmo dia. Deduplicação manual nesta etapa.
 - Evitar exclusão em cascata de registros com histórico; preferir restrição de exclusão e despublicação. Revisar integridade referencial no schema.
