@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+﻿import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Role } from "@/generated/prisma/enums";
 import { AuthorizationError } from "@/lib/auth/authorization";
@@ -13,7 +13,7 @@ import type {
 } from "./itinerary.schema";
 
 type Actor = { id: string; role: Role };
-type ActorScope =
+export type ActorScope =
   | { role: "ADMIN"; organizerId: null }
   | { role: "ORGANIZER"; organizerId: string };
 type ActorDatabase = Pick<Prisma.TransactionClient, "user" | "organizer">;
@@ -25,6 +25,7 @@ const select = {
   description: true,
   mainDestination: true,
   additionalDestinations: true,
+  attractions: true,
   activityType: true,
   difficulty: true,
   difficultyOriginal: true,
@@ -75,7 +76,7 @@ async function resolveActorScope(
   return { role: "ORGANIZER", organizerId: user.organizerId };
 }
 
-async function lockActorScope(
+export async function lockActorScope(
   tx: Prisma.TransactionClient,
   actor: Actor,
 ): Promise<ActorScope> {
@@ -94,7 +95,7 @@ async function lockActorScope(
   return scope;
 }
 
-async function shareActorScope(
+export async function shareActorScope(
   tx: Prisma.TransactionClient,
   actor: Actor,
 ): Promise<ActorScope> {
@@ -113,16 +114,17 @@ async function shareActorScope(
   return scope;
 }
 
-function ownerWhere(scope: ActorScope): Prisma.ItineraryWhereInput {
+export function ownerWhere(scope: ActorScope): Prisma.ItineraryWhereInput {
   return scope.role === "ADMIN" ? {} : { organizerId: scope.organizerId };
 }
 
-function itineraryFields(data: ItineraryData) {
+export function itineraryFields(data: ItineraryData) {
   return {
     title: data.title,
     description: data.description,
     mainDestination: data.mainDestination,
     additionalDestinations: data.additionalDestinations,
+    attractions: data.attractions,
     activityType: data.activityType,
     difficulty: data.difficulty,
     difficultyOriginal: data.difficultyOriginal,
@@ -199,49 +201,58 @@ export async function listOrganizerOptions(actor: Actor) {
   });
 }
 
+export async function createItineraryInTransaction(
+  tx: Prisma.TransactionClient,
+  actor: Actor,
+  scope: ActorScope,
+  data: ItineraryData | AdminItineraryData,
+): Promise<string> {
+  const requestedOrganizerId =
+    "organizerId" in data ? data.organizerId : undefined;
+
+  let organizerId: string;
+  if (scope.role === "ADMIN") {
+    if (!requestedOrganizerId) {
+      throw new DomainError("Selecione uma organização para o roteiro.");
+    }
+    const organizer = await tx.organizer.findUnique({
+      where: { id: requestedOrganizerId },
+      select: { id: true },
+    });
+    if (!organizer) throw new DomainError("Organizador não encontrado.");
+    organizerId = organizer.id;
+  } else {
+    if (requestedOrganizerId) throw new AuthorizationError();
+    organizerId = scope.organizerId;
+  }
+
+  const itinerary = await tx.itinerary.create({
+    data: {
+      id: randomUUID(),
+      organizerId,
+      ...itineraryFields(data),
+    },
+    select: { id: true },
+  });
+  await writeAuditLog(
+    {
+      actorId: actor.id,
+      action: "create",
+      entity: "Itinerary",
+      entityId: itinerary.id,
+    },
+    tx,
+  );
+  return itinerary.id;
+}
+
 export async function createItinerary(
   actor: Actor,
   data: ItineraryData | AdminItineraryData,
 ): Promise<string> {
   return prisma.$transaction(async (tx) => {
     const scope = await lockActorScope(tx, actor);
-    const requestedOrganizerId =
-      "organizerId" in data ? data.organizerId : undefined;
-
-    let organizerId: string;
-    if (scope.role === "ADMIN") {
-      if (!requestedOrganizerId) {
-        throw new DomainError("Selecione uma organização para o roteiro.");
-      }
-      const organizer = await tx.organizer.findUnique({
-        where: { id: requestedOrganizerId },
-        select: { id: true },
-      });
-      if (!organizer) throw new DomainError("Organizador não encontrado.");
-      organizerId = organizer.id;
-    } else {
-      if (requestedOrganizerId) throw new AuthorizationError();
-      organizerId = scope.organizerId;
-    }
-
-    const itinerary = await tx.itinerary.create({
-      data: {
-        id: randomUUID(),
-        organizerId,
-        ...itineraryFields(data),
-      },
-      select: { id: true },
-    });
-    await writeAuditLog(
-      {
-        actorId: actor.id,
-        action: "create",
-        entity: "Itinerary",
-        entityId: itinerary.id,
-      },
-      tx,
-    );
-    return itinerary.id;
+    return createItineraryInTransaction(tx, actor, scope, data);
   });
 }
 

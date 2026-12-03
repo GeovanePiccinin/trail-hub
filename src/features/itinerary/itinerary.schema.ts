@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tagList } from "@/lib/tag-list";
 
 const id = z.string().trim().min(1);
 
@@ -54,6 +55,7 @@ const fields = {
   description: optionalText(5000),
   mainDestination: optionalText(200),
   additionalDestinations,
+  attractions: tagList(),
   activityType: optionalText(120),
   difficulty: z
     .enum(["UNCLASSIFIED", "EASY", "MODERATE", "HARD"])

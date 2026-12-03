@@ -22,6 +22,7 @@ export interface ItineraryItem {
   description: string | null;
   mainDestination: string | null;
   additionalDestinations: string[];
+  attractions: string[];
   activityType: string | null;
   difficulty: Difficulty;
   difficultyOriginal: string | null;

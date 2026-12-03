@@ -42,6 +42,7 @@ function updateFields(data: ItineraryData | AdminItineraryData): ItineraryData {
     description: data.description,
     mainDestination: data.mainDestination,
     additionalDestinations: data.additionalDestinations,
+    attractions: data.attractions,
     activityType: data.activityType,
     difficulty: data.difficulty,
     difficultyOriginal: data.difficultyOriginal,
@@ -271,6 +272,10 @@ export function ItineraryContainer({ role }: { role: Role }) {
             <div>
               <dt className="font-medium">Destinos adicionais</dt>
               <dd>{viewing.additionalDestinations.join(", ") || "—"}</dd>
+            </div>
+            <div>
+              <dt className="font-medium">Atrativos</dt>
+              <dd>{viewing.attractions.join(", ") || "—"}</dd>
             </div>
             <div>
               <dt className="font-medium">Modalidade</dt>

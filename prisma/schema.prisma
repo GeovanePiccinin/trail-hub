@@ -107,8 +107,37 @@ model Organizer {
 
   users       User[]
   itineraries Itinerary[]
+  guides      Guide[]
 
   @@map("organizers")
+}
+
+model Guide {
+  id          String   @id @default(cuid())
+  organizerId String
+  name        String
+  email       String?
+  cadastur    String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  organizer Organizer   @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  trips     TripGuide[]
+
+  @@index([organizerId])
+  @@map("guides")
+}
+
+model TripGuide {
+  tripId  String
+  guideId String
+
+  trip  Trip  @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  guide Guide @relation(fields: [guideId], references: [id], onDelete: Restrict)
+
+  @@id([tripId, guideId])
+  @@index([guideId])
+  @@map("trip_guides")
 }
 
 model Itinerary {
@@ -118,6 +147,7 @@ model Itinerary {
   description            String?
   mainDestination        String?
   additionalDestinations String[]   @default([])
+  attractions            String[]   @default([])
   activityType           String?
   difficulty             Difficulty @default(UNCLASSIFIED)
   difficultyOriginal     String?
@@ -145,9 +175,9 @@ model Trip {
   format                TripFormat?
   basePrice             Decimal?           @db.Decimal(12, 2)
   priceDetails          String?
-  paymentConditions     String?
-  includedItems         String?
-  excludedItems         String?
+  paymentConditions     String[]           @default([])
+  includedItems         String[]           @default([])
+  excludedItems         String[]           @default([])
   logisticsDetails      String?
   sourceReference       String?
   sourceUrl             String?
@@ -165,11 +195,52 @@ model Trip {
 
   itinerary  Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Restrict)
   reviewedBy User?     @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  stops      TripStop[]
+  guides     TripGuide[]
+  images     TripImage[]
 
   @@index([itineraryId])
   @@index([reviewedById])
   @@index([publicationStatus, occurrenceStatus, availabilityStatus, startDate])
   @@map("trips")
+}
+
+enum TripStopType {
+  BOARDING
+  DROPOFF
+  STOP
+}
+
+model TripStop {
+  id       String       @id @default(cuid())
+  tripId   String
+  type     TripStopType
+  name     String
+  time     String?
+  notes    String?
+  position Int
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_stops")
+}
+
+model TripImage {
+  id          String   @id @default(cuid())
+  tripId      String
+  storageKey  String   @unique
+  contentType String
+  size        Int
+  alt         String?
+  isCover     Boolean  @default(false)
+  position    Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_images")
 }
 
 model ExampleItem {

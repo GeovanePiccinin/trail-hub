@@ -33,6 +33,7 @@ src/
     example-item/      Schema, Server Actions, repository, UI e testes do CRUD
     organizer/         Schema, Actions, Service, Repository, UI e testes da F01
     itinerary/         Schema, Actions, Service, Repository, UI e testes de roteiros
+    trip/              Schema, Actions, Service, Repository, UI e testes de passeios
   generated/prisma/    Prisma Client gerado; não editar manualmente
   hooks/               Hooks compartilhados, como controles de listagem
   lib/
@@ -78,6 +79,34 @@ ORGANIZER apenas os roteiros da organização vinculada à conta. A propriedade 
 derivada e verificada no servidor; a interface não permite transferir roteiros.
 Não há exclusão física. Um roteiro com passeios associados não pode ser editado;
 cadastre outro para preservar o histórico.
+
+`trip` cadastra e edita passeios sempre em rascunho; a propriedade deriva do
+roteiro (`Trip.itinerary.organizerId`) e é verificada no servidor. No cadastro,
+o passeio usa um roteiro existente ou cria um novo na mesma transação. O roteiro
+de um passeio não pode ser trocado, e submissão, aprovação e publicação ficam
+para fatias seguintes.
+
+Itens inclusos e não inclusos são listas (chips). As sugestões vêm de
+`config/trip-catalog.json` (inclusos, não inclusos e pontos de embarque), lido
+em tempo de execução e recarregado quando o arquivo muda, somadas aos itens
+já usados pela organização. Edite o arquivo sem recompilar nem alterar o banco.
+Pagamento também usa chips (`paymentConditions` no catálogo).
+
+Cada campo do formulário tem uma dica (tooltip). O passeio tem paradas
+(embarque, desembarque e parada, com horário), guias (feature `guide`, com
+e-mail e Cadastur internos; é possível cadastrar um guia dentro do passeio) e o
+botão "Duplicar", que abre o cadastro pré-preenchido sem datas, horários,
+vagas e status.
+
+Imagens do passeio (JPEG, PNG ou WebP, até 5 MB, no máximo 10, com capa) são
+enviadas na edição por `POST /api/trips/[id]/images` e lidas por
+`GET /api/trip-images/[id]`, ambos com autorização no servidor. O tipo é
+detectado pelo conteúdo. O armazenamento fica atrás de `src/lib/storage`: em
+desenvolvimento usa a pasta `.storage/` (ignorada pelo git; altere com
+`STORAGE_LOCAL_DIR`); `STORAGE_DRIVER` seleciona o provedor, e um driver de
+nuvem deve ser adicionado em `getStorage()`. As imagens ainda são visíveis
+apenas a usuários autenticados com acesso ao passeio; a exibição pública virá
+com o catálogo.
 
 ## Autenticação e autorização
 
