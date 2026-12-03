@@ -130,7 +130,11 @@ describe("organizer management", () => {
         },
       });
     }
-    const token = { organizerId: id, organizerSessionVersion: 0 };
+    const token = {
+      organizerId: id,
+      organizerSessionVersion: 0,
+      userSessionVersion: 0,
+    };
     const auditFailure = vi
       .spyOn(audit, "writeAuditLog")
       .mockRejectedValueOnce(new Error("synthetic audit failure"));
@@ -155,6 +159,7 @@ describe("organizer management", () => {
       select: {
         role: true,
         isActive: true,
+        sessionVersion: true,
         organizerId: true,
         organizer: { select: { isActive: true, sessionVersion: true } },
       },

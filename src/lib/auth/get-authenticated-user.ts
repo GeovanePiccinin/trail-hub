@@ -38,6 +38,7 @@ export async function findAuthenticatedActor(): Promise<AuthenticatedActor | nul
       email: true,
       role: true,
       isActive: true,
+      sessionVersion: true,
       organizerId: true,
       organizer: { select: { isActive: true, sessionVersion: true } },
     },

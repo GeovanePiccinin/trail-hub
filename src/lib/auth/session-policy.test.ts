@@ -6,14 +6,22 @@ describe("session policy", () => {
   const organizer = {
     role: "ORGANIZER" as const,
     isActive: true,
+    sessionVersion: 4,
     organizerId: "org-1",
     organizer: { isActive: true, sessionVersion: 3 },
   };
 
   it("accepts only the current active organizer session", () => {
-    const token = { organizerId: "org-1", organizerSessionVersion: 3 };
+    const token = {
+      organizerId: "org-1",
+      organizerSessionVersion: 3,
+      userSessionVersion: 4,
+    };
     expect(isSessionValid(organizer, token)).toBe(true);
     expect(isSessionValid(organizer, {})).toBe(false);
+    expect(isSessionValid(organizer, { ...token, userSessionVersion: 3 })).toBe(
+      false,
+    );
     expect(
       isSessionValid(organizer, { ...token, organizerSessionVersion: 2 }),
     ).toBe(false);
@@ -38,6 +46,7 @@ describe("session policy", () => {
     const admin = {
       role: "ADMIN" as const,
       isActive: true,
+      sessionVersion: 0,
       organizerId: null,
       organizer: null,
     };

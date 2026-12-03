@@ -42,6 +42,8 @@ as migrations ativas foram aplicadas em `trekking_hub_test` e
 com autorização; `pnpm run setup` também executa seed em desenvolvimento.
 A migration aditiva de versão de sessão da F01 também foi aplicada aos dois
 bancos, sem seed ou reset adicionais.
+Em 2026-12-03, a migration da F02 foi aplicada aos dois bancos locais
+autorizados após verificar conflitos de e-mail; não houve seed ou reset.
 
 ## Comandos locais
 

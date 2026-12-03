@@ -4,6 +4,7 @@ declare module "next-auth" {
   interface User {
     organizerId?: string;
     organizerSessionVersion?: number;
+    userSessionVersion?: number;
   }
 
   interface Session {
@@ -11,6 +12,7 @@ declare module "next-auth" {
       id: string;
       organizerId?: string;
       organizerSessionVersion?: number;
+      userSessionVersion?: number;
     } & DefaultSession["user"];
   }
 }

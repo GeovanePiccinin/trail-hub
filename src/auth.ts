@@ -44,10 +44,14 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           throw error;
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+        const matches = await prisma.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "users" WHERE lower(btrim("email")) = ${normalizedEmail}
+        `;
+        if (matches.length !== 1) return null;
+
         const user = await prisma.user.findUnique({
-          where: {
-            email,
-          },
+          where: { id: matches[0].id },
           include: {
             organizer: {
               select: { isActive: true, sessionVersion: true },
@@ -58,6 +62,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         if (
           !user ||
           !user.isActive ||
+          user.email.trim().toLowerCase() !== normalizedEmail ||
+          !user.passwordHash ||
           (user.role === "ORGANIZER" && !user.organizer?.isActive)
         ) {
           return null;
@@ -87,6 +93,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             ? {
                 organizerId: user.organizerId,
                 organizerSessionVersion: user.organizer.sessionVersion,
+                userSessionVersion: user.sessionVersion,
               }
             : {}),
         };
@@ -103,6 +110,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       if (user) {
         token.organizerId = user.organizerId;
         token.organizerSessionVersion = user.organizerSessionVersion;
+        token.userSessionVersion = user.userSessionVersion;
       }
       if (!token.sub) return null;
 
@@ -111,6 +119,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         select: {
           role: true,
           isActive: true,
+          sessionVersion: true,
           organizerId: true,
           organizer: { select: { isActive: true, sessionVersion: true } },
         },
@@ -119,6 +128,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       return isSessionValid(currentUser, {
         organizerId: token.organizerId,
         organizerSessionVersion: token.organizerSessionVersion,
+        userSessionVersion: token.userSessionVersion,
       })
         ? token
         : null;
@@ -134,6 +144,10 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       session.user.organizerSessionVersion =
         typeof token.organizerSessionVersion === "number"
           ? token.organizerSessionVersion
+          : undefined;
+      session.user.userSessionVersion =
+        typeof token.userSessionVersion === "number"
+          ? token.userSessionVersion
           : undefined;
 
       return session;

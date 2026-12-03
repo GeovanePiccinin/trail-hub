@@ -66,12 +66,21 @@ export async function enforceAuthenticatedActionRateLimit(
   operation: string,
 ): Promise<void> {
   const isMutation =
-    /\.(create|update|delete|complete|activate|deactivate)$/.test(operation);
+    /\.(create|update|delete|complete|activate|deactivate|issue)$/.test(
+      operation,
+    );
   await consumeBucket(
     `action:${actorId}:${operation}`,
     isMutation ? MUTATION_ACTION_LIMIT : DEFAULT_ACTION_LIMIT,
     ACTION_WINDOW_MS,
   );
+}
+
+export async function enforceAccessLinkRateLimit(
+  tokenHash: string,
+): Promise<void> {
+  await consumeBucket("access-link:global", 60, LOGIN_WINDOW_MS);
+  await consumeBucket(`access-link:token:${tokenHash}`, 5, LOGIN_WINDOW_MS);
 }
 
 export async function enforceLoginRateLimit(

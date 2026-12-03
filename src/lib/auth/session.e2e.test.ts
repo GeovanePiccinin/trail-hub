@@ -6,6 +6,7 @@ import argon2 from "argon2";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import { setActive } from "@/features/organizer/organizer.service";
+import * as accounts from "@/features/organizer-account/organizer-account.service";
 
 const base = process.env.TEST_AUTH_BASE;
 const describeServer = base ? describe : describe.skip;
@@ -61,7 +62,15 @@ describeServer("organizer session endpoint", () => {
 
   afterAll(async () => {
     await prisma.auditLog.deleteMany({
-      where: { actorId: { in: [adminId, ...userIds] } },
+      where: {
+        OR: [
+          { actorId: { in: [adminId, ...userIds] } },
+          { entity: "OrganizerAccount", entityId: { in: userIds } },
+        ],
+      },
+    });
+    await prisma.accountAccessLink.deleteMany({
+      where: { userId: { in: userIds } },
     });
     await prisma.user.deleteMany({
       where: { id: { in: [adminId, ...userIds] } },
@@ -71,7 +80,7 @@ describeServer("organizer session endpoint", () => {
 
   it("revokes both existing sessions through deactivation and reactivation", async () => {
     let addressCounter = 0;
-    async function signIn(id: string) {
+    async function signIn(id: string, loginPassword = password) {
       const jar = new Map<string, string>();
       const absorb = (response: Response) => {
         for (const header of response.headers.getSetCookie()) {
@@ -95,7 +104,7 @@ describeServer("organizer session endpoint", () => {
         body: new URLSearchParams({
           csrfToken,
           email: `${id}@example.test`,
-          password,
+          password: loginPassword,
         }),
         redirect: "manual",
       });
@@ -109,7 +118,7 @@ describeServer("organizer session endpoint", () => {
       expect(response.status).toBe(200);
       return response.json();
     }
-    const oldCookies = await Promise.all(userIds.map(signIn));
+    const oldCookies = await Promise.all(userIds.map((id) => signIn(id)));
     for (const cookie of oldCookies)
       expect((await session(cookie))?.user?.id).toBeTruthy();
     const adminCookie = await signIn(adminId);
@@ -125,9 +134,8 @@ describeServer("organizer session endpoint", () => {
     expect(await session(await signIn(userIds[0]))).toBeNull();
     await setActive(admin, organizerId, true);
     for (const cookie of oldCookies) expect(await session(cookie)).toBeNull();
-    expect((await session(await signIn(userIds[0])))?.user?.id).toBe(
-      userIds[0],
-    );
+    const renewedCookie = await signIn(userIds[0]);
+    expect((await session(renewedCookie))?.user?.id).toBe(userIds[0]);
     const [racingCookie] = await Promise.all([
       signIn(userIds[1]),
       setActive(admin, organizerId, false),
@@ -135,5 +143,26 @@ describeServer("organizer session endpoint", () => {
     expect(await session(racingCookie)).toBeNull();
     await setActive(admin, organizerId, true);
     expect(await session(racingCookie)).toBeNull();
+    const priorCookie = await signIn(userIds[1]);
+    expect((await session(priorCookie))?.user?.id).toBe(userIds[1]);
+    const previousUrl = process.env.NEXTAUTH_URL;
+    process.env.NEXTAUTH_URL = base;
+    try {
+      const link = await accounts.issue(admin, userIds[1]);
+      const token = new URLSearchParams(new URL(link).hash.slice(1)).get(
+        "token",
+      );
+      if (!token) throw new Error("Synthetic recovery token missing.");
+      const newPassword = "another-synthetic-password";
+      await accounts.consume(token, newPassword);
+      expect(await session(priorCookie)).toBeNull();
+      expect(await session(await signIn(userIds[1]))).toBeNull();
+      expect(
+        (await session(await signIn(userIds[1], newPassword)))?.user?.id,
+      ).toBe(userIds[1]);
+    } finally {
+      if (previousUrl === undefined) delete process.env.NEXTAUTH_URL;
+      else process.env.NEXTAUTH_URL = previousUrl;
+    }
   }, 60_000);
 });

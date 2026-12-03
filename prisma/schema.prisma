@@ -12,6 +12,11 @@ enum Role {
   ORGANIZER
 }
 
+enum AccountLinkPurpose {
+  FIRST_ACCESS
+  RECOVERY
+}
+
 enum Difficulty {
   UNCLASSIFIED
   EASY
@@ -51,22 +56,40 @@ enum ReviewStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role
-  organizerId  String?
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  passwordHash   String?
+  role           Role
+  organizerId    String?
+  isActive       Boolean  @default(true)
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  organizer     Organizer? @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  organizer     Organizer?          @relation(fields: [organizerId], references: [id], onDelete: Restrict)
   auditLogs     AuditLog[]
   reviewedTrips Trip[]
+  accessLinks   AccountAccessLink[]
 
   @@index([organizerId])
   @@map("users")
+}
+
+model AccountAccessLink {
+  id            String             @id @default(cuid())
+  userId        String
+  tokenHash     String             @unique
+  purpose       AccountLinkPurpose
+  expiresAt     DateTime           @db.Timestamptz(3)
+  usedAt        DateTime?          @db.Timestamptz(3)
+  invalidatedAt DateTime?          @db.Timestamptz(3)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("account_access_links")
 }
 
 model Organizer {

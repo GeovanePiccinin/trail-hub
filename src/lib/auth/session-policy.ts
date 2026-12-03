@@ -3,6 +3,7 @@ import type { Role } from "@/generated/prisma/enums";
 type SessionUser = {
   role: Role;
   isActive: boolean;
+  sessionVersion: number;
   organizerId: string | null;
   organizer: { isActive: boolean; sessionVersion: number } | null;
 };
@@ -10,6 +11,7 @@ type SessionUser = {
 type SessionClaims = {
   organizerId?: unknown;
   organizerSessionVersion?: unknown;
+  userSessionVersion?: unknown;
 };
 
 export function isSessionValid(
@@ -24,6 +26,7 @@ export function isSessionValid(
     user.organizerId !== null &&
     user.organizer?.isActive === true &&
     claims.organizerId === user.organizerId &&
-    claims.organizerSessionVersion === user.organizer.sessionVersion
+    claims.organizerSessionVersion === user.organizer.sessionVersion &&
+    claims.userSessionVersion === user.sessionVersion
   );
 }

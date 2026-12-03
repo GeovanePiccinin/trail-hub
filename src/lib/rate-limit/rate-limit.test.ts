@@ -16,6 +16,7 @@ vi.mock("@/lib/db/prisma", () => ({
 
 import {
   enforceAuthenticatedActionRateLimit,
+  enforceAccessLinkRateLimit,
   enforceLoginRateLimit,
   RateLimitExceededError,
 } from "./rate-limit";
@@ -67,5 +68,16 @@ describe("database-backed rate limiting", () => {
     await expect(
       enforceLoginRateLimit("Person@example.com", "192.0.2.1"),
     ).rejects.toBeInstanceOf(RateLimitExceededError);
+  });
+
+  it("limits access link attempts without storing the token hash in bucket keys", async () => {
+    const tokenHash = "synthetic-token-hash";
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await enforceAccessLinkRateLimit(tokenHash);
+    }
+    await expect(enforceAccessLinkRateLimit(tokenHash)).rejects.toBeInstanceOf(
+      RateLimitExceededError,
+    );
+    expect(JSON.stringify(mocks.upsert.mock.calls)).not.toContain(tokenHash);
   });
 });

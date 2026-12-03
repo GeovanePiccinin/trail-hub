@@ -8,7 +8,9 @@ export type AuditAction =
   | "complete"
   | "login"
   | "activate"
-  | "deactivate";
+  | "deactivate"
+  | "issue-link"
+  | "reset-password";
 
 interface WriteAuditLogInput {
   actorId?: string;

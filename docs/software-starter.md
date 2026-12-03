@@ -77,10 +77,18 @@ gerado precisa de revisão e testes de autorização.
 - Senhas são verificadas com Argon2; o banco guarda o hash, nunca a senha em
   texto claro.
 - A sessão usa estratégia JWT. A autenticação consulta o estado atual do usuário;
-  sessões ORGANIZER também conferem vínculo, atividade e versão da organização.
-  Inativar a organização invalida sessões anteriores mesmo após reativação.
+  sessões ORGANIZER também conferem vínculo, atividade e versões da organização
+  e da conta. Inativar qualquer uma invalida sessões anteriores mesmo após
+  reativação; sessões ORGANIZER anteriores à F02 exigem novo login.
 - Para operações protegidas, o ator é conferido novamente no banco. O acesso
-  administrativo é verificado no servidor; a F01 não cria contas.
+  administrativo é verificado no servidor. O ADMIN gerencia contas ORGANIZER
+  em `/organizer-accounts`; alterações de e-mail exigem nova senha.
+- O ADMIN gera e entrega manualmente links de uso único, válidos por 24 horas.
+  Os links usam `NEXTAUTH_URL` como origem confiável: HTTPS em produção ou HTTP
+  local fora de produção. Apenas o hash do segredo é persistido. O responsável
+  deve confirmar a identidade do destinatário e entregar por canal seguro.
+- O uso dos links é limitado por token e também globalmente; o limite global
+  pode restringir outros usuários durante tentativas abusivas.
 - Não há cadastro público de usuários. O seed cria apenas um administrador
   local para desenvolvimento.
 

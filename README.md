@@ -59,10 +59,12 @@ pnpm test
 - [Especificação I01](./docs/engineering/increment-01-spec.md),
   [modelo lógico](./docs/engineering/data-model-i01.md) e
   [plano de implementação](./docs/engineering/i01-implementation-plan.md):
-  proposta de catálogo e gestão por organizadores; a F01 administrativa está
-  implementada, enquanto catálogo e contas de organizadores permanecem futuros.
+  proposta de catálogo e gestão por organizadores; o catálogo operacional
+  permanece futuro.
 - [F01 — gerenciamento de organizadores](./specs/F01-organizer-management/spec.md):
   cadastro e situação das organizações pelo ADMIN.
+- [F02 — contas de organizadores](./specs/004-account-management/spec.md):
+  provisionamento, links de primeiro acesso e recuperação pelo ADMIN.
 
 ## Stack
 

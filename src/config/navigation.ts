@@ -23,4 +23,9 @@ export const navigationItems: NavigationItem[] = [
     href: "/organizers",
     icon: Users,
   },
+  {
+    label: "Contas de organizadores",
+    href: "/organizer-accounts",
+    icon: Users,
+  },
 ];
