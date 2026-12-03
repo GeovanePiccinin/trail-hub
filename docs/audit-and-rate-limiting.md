@@ -3,9 +3,9 @@
 ## Auditoria
 
 Operações bem-sucedidas de criação, atualização, exclusão e login gravam
-metadados em `audit_logs`: tenant, ator, ação, entidade e identificador da
-entidade. Payloads da operação são omitidos para evitar copiar dados pessoais
-para o histórico.
+metadados em `audit_logs`: ator, ação, entidade e identificador da entidade.
+Payloads da operação são omitidos para evitar copiar dados pessoais para o
+histórico.
 
 ## Limites de requisição
 

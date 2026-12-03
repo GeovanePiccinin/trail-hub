@@ -41,19 +41,11 @@ describe("database-backed rate limiting", () => {
 
   it("limits repeated mutations per authenticated actor and operation", async () => {
     for (let attempt = 0; attempt < 30; attempt += 1) {
-      await enforceAuthenticatedActionRateLimit(
-        "tenant-1",
-        "actor-1",
-        "client.create",
-      );
+      await enforceAuthenticatedActionRateLimit("actor-1", "client.create");
     }
 
     await expect(
-      enforceAuthenticatedActionRateLimit(
-        "tenant-1",
-        "actor-1",
-        "client.create",
-      ),
+      enforceAuthenticatedActionRateLimit("actor-1", "client.create"),
     ).rejects.toBeInstanceOf(RateLimitExceededError);
   });
 

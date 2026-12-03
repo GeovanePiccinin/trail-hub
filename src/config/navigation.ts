@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Boxes, LayoutDashboard } from "lucide-react";
+import { Boxes, LayoutDashboard, Users } from "lucide-react";
 
 export interface NavigationItem {
   label: string;
@@ -17,5 +17,10 @@ export const navigationItems: NavigationItem[] = [
     label: "Itens de exemplo",
     href: "/example-items",
     icon: Boxes,
+  },
+  {
+    label: "Organizadores",
+    href: "/organizers",
+    icon: Users,
   },
 ];

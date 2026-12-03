@@ -36,7 +36,7 @@ export async function get{{pascalCase pluralName}}(
 {{/if}}
 
   const query = {{camelCase entityName}}ListQuerySchema.parse(input);
-  const result = await find{{pascalCase pluralName}}(actor.tenantId, query);
+  const result = await find{{pascalCase pluralName}}(query);
 
   return {
     ...result,
@@ -55,12 +55,11 @@ export async function create{{pascalCase entityName}}Action(
   const data = create{{pascalCase entityName}}Schema.parse(input);
 
   try {
-    await create{{pascalCase entityName}}(actor.tenantId, data);
+    await create{{pascalCase entityName}}(data);
 
     logger.info(
       {
         operation: "{{camelCase entityName}}.create",
-        tenantId: actor.tenantId,
       },
       "{{pascalCase entityName}} created",
     );
@@ -68,7 +67,6 @@ export async function create{{pascalCase entityName}}Action(
     logger.error(
       {
         operation: "{{camelCase entityName}}.create",
-        tenantId: actor.tenantId,
         error,
       },
       "Failed to create {{camelCase entityName}}",
@@ -86,12 +84,11 @@ export async function update{{pascalCase entityName}}Action(
   const data = update{{pascalCase entityName}}Schema.parse(input);
 
   try {
-    await update{{pascalCase entityName}}(actor.tenantId, data);
+    await update{{pascalCase entityName}}(data);
 
     logger.info(
       {
         operation: "{{camelCase entityName}}.update",
-        tenantId: actor.tenantId,
         {{camelCase entityName}}Id: data.id,
       },
       "{{pascalCase entityName}} updated",
@@ -100,7 +97,6 @@ export async function update{{pascalCase entityName}}Action(
     logger.error(
       {
         operation: "{{camelCase entityName}}.update",
-        tenantId: actor.tenantId,
         {{camelCase entityName}}Id: data.id,
         error,
       },
@@ -119,12 +115,11 @@ export async function delete{{pascalCase entityName}}Action(
   const data = delete{{pascalCase entityName}}Schema.parse(input);
 
   try {
-    await delete{{pascalCase entityName}}(actor.tenantId, data.id);
+    await delete{{pascalCase entityName}}(data.id);
 
     logger.info(
       {
         operation: "{{camelCase entityName}}.delete",
-        tenantId: actor.tenantId,
         {{camelCase entityName}}Id: data.id,
       },
       "{{pascalCase entityName}} deleted",
@@ -133,7 +128,6 @@ export async function delete{{pascalCase entityName}}Action(
     logger.error(
       {
         operation: "{{camelCase entityName}}.delete",
-        tenantId: actor.tenantId,
         {{camelCase entityName}}Id: data.id,
         error,
       },

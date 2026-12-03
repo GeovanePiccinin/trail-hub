@@ -62,13 +62,13 @@ async function consumeBucket(
 }
 
 export async function enforceAuthenticatedActionRateLimit(
-  tenantId: string,
   actorId: string,
   operation: string,
 ): Promise<void> {
-  const isMutation = /\.(create|update|delete|complete)$/.test(operation);
+  const isMutation =
+    /\.(create|update|delete|complete|activate|deactivate)$/.test(operation);
   await consumeBucket(
-    `action:${tenantId}:${actorId}:${operation}`,
+    `action:${actorId}:${operation}`,
     isMutation ? MUTATION_ACTION_LIMIT : DEFAULT_ACTION_LIMIT,
     ACTION_WINDOW_MS,
   );

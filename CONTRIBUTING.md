@@ -44,7 +44,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) no formato
 Exemplos:
 
 ```text
-feat(auth): validate tenant session
+feat(auth): validate admin session
 fix(example-item): reject invalid input
 docs: clarify local setup
 ```
@@ -80,11 +80,11 @@ componentes, rota e testes. Mantenha acesso a dados em
 `src/features/<feature>/`; compartilhe componentes genéricos somente quando
 houver reutilização real.
 
-Para dados tenant-scoped, derive `tenantId` do ator autenticado, passe-o
-explicitamente ao repository e aplique o filtro em cada leitura/alteração.
-Verifique autorização dentro das ações do servidor; esconder controles na UI
-não é uma medida de segurança. Cubra validação, autorização e isolamento nos
-testes. Não altere migrations existentes para reconstruir uma baseline.
+Derive a autorização do ator autenticado e verifique-a no servidor; esconder
+controles na UI não é uma medida de segurança. Cubra validação e autorização
+nos testes. O projeto não usa tenancy; não adicione esse mecanismo sem decisão
+explícita de produto. Como a baseline ainda não foi aplicada, alterações do
+modelo inicial devem permanecer coerentes com `prisma/migrations/0_init/`.
 
 O Plop pode acelerar scaffolds apenas para modelos habilitados pela política
 em `plop/generators/crud-policy.ts`. Revise cada saída, relações, RBAC e testes;

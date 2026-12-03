@@ -1,109 +1,68 @@
-<!--
-Sync Impact Report
-- Version change: unratified scaffold -> 1.0.0 (initial constitution)
-- Modified principles: none
-- Added principles: I. Arquitetura por funcionalidades; II. Simplicidade arquitetural;
-  III. Stack e tipagem; IV. Persistência; V. Reutilização consciente; VI. Segurança;
-  VII. Qualidade e testes; VIII. Requisitos enterprise; IX. Evolução incremental
-- Added sections: Critérios verificáveis; Revisão e conformidade
-- Removed sections: none
-- Follow-up TODOs: confirm the original ratification date
--->
+# Constituição Trekking Hub
 
-# Sistema de Agendamento Constitution
+## Princípios fundamentais
 
-## Core Principles
+### I. Arquitetura por feature
 
-### I. Arquitetura por funcionalidades
+Novas funcionalidades devem permanecer em `src/features/<feature>/`, com o
+fluxo Interface → Action → Service → Repository → Prisma. Actions integram o
+Next.js; Services concentram regras de negócio e autorização sem dependência
+direta do Next.js; Repositories concentram persistência. Não criar API ou
+abstrações apenas para antecipar uma possível extração de backend.
 
-O código MUST ser organizado por funcionalidades, mantendo regras e fluxos específicos
-próximos da funcionalidade que os possui. Novas implementações MUST priorizar Vertical Slices
-que percorram as partes necessárias para entregar o comportamento, sem introduzir camadas
-compartilhadas antes de existir uma necessidade real.
+### II. Segurança no servidor
 
-### II. Simplicidade arquitetural
+Autenticação e autorização devem ser verificadas no servidor, inclusive para
+chamadas diretas. Verificar atividade e propriedade conforme o domínio; nunca
+depender somente da interface ou de claims antigas. Não reintroduzir tenancy
+sem decisão explícita. Não expor segredos ou dados pessoais em código e logs.
 
-As soluções MUST usar a menor estrutura que atenda aos requisitos presentes. Camadas,
-abstrações, DTOs e indireções MUST NOT ser adicionados sem benefício concreto demonstrável.
-Preferências por cenários hipotéticos futuros não justificam complexidade presente.
+### III. Reutilização e simplicidade
 
-### III. Stack e tipagem
+Reutilizar componentes, padrões e mecanismos existentes quando adequados.
+Manter contratos claros e erros explícitos; adicionar dependências e
+abstrações somente quando necessárias. Evitar refatorações fora do escopo.
 
-As rotas e páginas MUST seguir Next.js App Router, com React e TypeScript em modo strict.
-O código MUST NOT usar `any`. Dados recebidos de fontes externas MUST ser validados em
-runtime com Zod antes de serem usados como dados confiáveis.
+### IV. Qualidade verificável
 
-### IV. Persistência
+Cobrir comportamento novo, regras de negócio, autorização e falhas com testes
+relevantes. Antes da entrega de código, executar `pnpm lint`,
+`pnpm format:check`, `pnpm typecheck` e testes pertinentes; registrar
+resultados reais e impedimentos, sem ocultar falhas preexistentes. Executar
+também `pnpm build` quando pertinente à alteração.
 
-A persistência MUST usar Prisma com PostgreSQL e toda alteração de schema MUST ser
-representada por uma migration versionada. O acesso a dados MUST usar Prisma diretamente
-nas funcionalidades; MUST NOT criar abstrações de repositório apenas para possibilitar
-uma troca hipotética de ORM.
+### V. Desenvolvimento incremental e SDD
 
-### V. Reutilização consciente
+Entregar incrementos pequenos e verificáveis, usando Spec Kit e seus templates
+de forma pragmática. Reutilizar decisões e documentação existentes; criar apenas
+artefatos necessários, economizando tokens sem reduzir segurança ou qualidade.
 
-Componentes, funções e abstrações compartilhados MUST representar comportamento genuinamente
-comum. Regras específicas MUST permanecer nas funcionalidades que as definem. Compartilhamento
-MUST NOT criar dependências desnecessárias ou acoplamento entre funcionalidades.
+## Restrições técnicas
 
-### VI. Segurança
+- Usar scripts locais que validem ambiente e destino do banco. Não conectar ao
+  sistema original ou à produção em comandos locais.
+- Não executar resets destrutivos nem aplicar migrations legadas. Não alterar
+  migrations já aplicadas; revisar migrations novas e obter autorização antes
+  de aplicá-las a cada ambiente.
+- A extração futura para NestJS é uma possibilidade, não uma decisão de criar
+  backend separado agora.
 
-Autenticação e autorização MUST ser aplicadas no servidor. Cada operação protegida MUST
-verificar a permissão necessária, sem depender apenas de controles de interface. Quando houver
-tenants, consultas e mutações MUST preservar e verificar o isolamento do tenant autorizado.
+## Fluxo de desenvolvimento
 
-### VII. Qualidade e testes
+- Consultar os artefatos de produto e engenharia aplicáveis e os padrões do
+  projeto antes de definir ou implementar uma feature.
+- Resolver ambiguidades relevantes com revisão humana; registrar decisões,
+  limitações e dependências futuras sem apresentá-las como implementadas.
+- Revisar código gerado e preservar observabilidade, auditoria e tratamento
+  seguro de erros conforme o domínio.
 
-Alterações MUST ser validadas com testes apropriados e verificações estáticas; build MUST ser
-executado quando pertinente à alteração. A conclusão de uma funcionalidade exige comportamento
-implementado e validado: gerar arquivos, scaffolds ou código sem teste não constitui conclusão.
+## Governança
 
-### VIII. Requisitos enterprise
+Esta constituição orienta novas alterações; não exige refatoração retroativa
+fora do escopo. Mudanças de princípios exigem proposta documentada e aprovação
+humana. Usar SemVer: mudanças incompatíveis incrementam MAJOR, acréscimos
+incrementam MINOR e esclarecimentos sem mudança de regra incrementam PATCH.
+Cada revisão de feature deve verificar conformidade e registrar exceções e
+aprovações. As instruções operacionais estão em `.github/copilot-instructions.md`.
 
-Cada funcionalidade MUST considerar requisitos aplicáveis de segurança, observabilidade,
-auditoria, confiabilidade, desempenho e manutenibilidade. A solução MUST implementar e
-verificar os requisitos relevantes ao contexto, sem adicionar mecanismos sem necessidade
-justificada.
-
-### IX. Evolução incremental
-
-As mudanças MUST preservar comportamentos existentes, respeitar decisões arquiteturais
-documentadas e limitar seu escopo ao necessário. Alterações incompatíveis ou não relacionadas
-MUST ser evitadas; mudanças necessárias de comportamento MUST ser explícitas e verificadas.
-
-## Critérios verificáveis
-
-Em cada alteração, a implementação e sua revisão MUST confirmar, conforme aplicável, que:
-
-- O código novo está organizado na funcionalidade pertinente e não introduz abstrações sem
-  benefício concreto.
-- TypeScript strict permanece ativo, não há uso de `any` no código alterado e entradas externas
-  são validadas com Zod.
-- Mudanças de schema têm migration Prisma versionada; queries e mutações protegidas verificam
-  autorização e escopo do tenant quando aplicável.
-- Testes e verificações estáticas cobrem os riscos da mudança; build é verificado quando
-  pertinente. Falhas e limitações de validação são declaradas, não tratadas como sucesso.
-- Requisitos enterprise relevantes e impactos em comportamento existente foram considerados.
-
-## Revisão e conformidade
-
-Revisões de mudanças MUST verificar os critérios aplicáveis desta constituição e as decisões
-arquiteturais documentadas relacionadas ao escopo. Exceções MUST registrar a justificativa,
-o risco e a aprovação explícita na revisão da mudança. A revisão MUST também confirmar que
-testes e verificações apropriados foram executados e que seus resultados refletem o código
-entregue.
-
-## Governance
-
-Esta constituição define princípios permanentes e critérios de conformidade para o projeto.
-Alterações a ela MUST ser propostas em uma mudança revisável, explicando a motivação, o impacto
-nos princípios e os ajustes necessários em decisões ou práticas relacionadas. A alteração só
-entra em vigor após aprovação na revisão de código.
-
-O versionamento MUST seguir Semantic Versioning: MAJOR para remover ou redefinir princípios de
-forma incompatível; MINOR para adicionar princípios ou expandir materialmente as regras;
-PATCH para esclarecimentos e ajustes sem mudança semântica. Revisores MUST avaliar conformidade
-com esta constituição nas alterações pertinentes; desvios MUST ser justificados e aprovados
-conforme a seção Revisão e conformidade.
-
-**Version**: 1.0.0 | **Ratified**: 2026-10-25: | **Last Amended**: 2026-10-25
+**Version**: 1.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02

@@ -392,7 +392,7 @@ function ExampleItemHeader({ onCreate }: ExampleItemHeaderProps) {
     <div className="flex items-center justify-between gap-4">
       <div>
         <p className="text-sm text-muted-foreground">
-          Exemplo de uma funcionalidade CRUD protegida e isolada por tenant.
+          Exemplo de uma funcionalidade CRUD protegida para administradores.
         </p>
       </div>
       <Button type="button" onClick={onCreate}>

@@ -4,13 +4,13 @@
 
 O Software Starter é uma base técnica para clonar, executar localmente e
 transformar em uma aplicação web de domínio próprio. Mantém componentes de
-infraestrutura reutilizáveis — autenticação, autorização, multi-tenancy,
-persistência, validação, testes e observabilidade — sem manter o domínio do
-sistema de agendamentos.
+infraestrutura reutilizáveis — autenticação, autorização,
+persistência, validação, testes e observabilidade — sem manter domínios de
+produtos anteriores.
 
-O dashboard e a feature `ExampleItem` demonstram padrões de interface e CRUD.
-`ExampleItem` é apenas um exemplo para orientar novas funcionalidades; catálogo
-de livros, ciclos de leitura e encontros ainda não fazem parte do starter.
+O dashboard e `ExampleItem` demonstram componentes do starter. A feature
+`organizer` implementa a F01 do Trekking Hub e serve de referência para novas
+features com camada de serviço.
 
 ## Stack e arquitetura
 
@@ -30,6 +30,7 @@ src/
   config/              Configuração da navegação
   features/
     example-item/      Schema, Server Actions, repository, UI e testes do CRUD
+    organizer/         Schema, Actions, Service, Repository, UI e testes da F01
   generated/prisma/    Prisma Client gerado; não editar manualmente
   hooks/               Hooks compartilhados, como controles de listagem
   lib/
@@ -58,29 +59,28 @@ seus schemas, ações, consultas, acesso a dados, componentes e testes juntos em
 
 ### Fluxo recomendado para uma feature
 
-1. Validar entradas com Zod no limite da ação.
-2. Em Server Actions, obter o ator autenticado, verificar papel e executar a
-   operação por `runServerAction`.
-3. Passar o `tenantId` explicitamente ao repository e filtrar leituras e
-   alterações pelo tenant.
-4. Registrar operações bem-sucedidas quando forem auditáveis.
-5. Cobrir schema, autorização, comportamento do repository e isolamento por
-   tenant com testes.
+1. Validar entradas com Zod no limite da action.
+2. Na Server Action, obter o ator e integrar a operação por `runServerAction`.
+3. No Service independente de Next.js, verificar autorização e regras de
+   negócio; no Repository, concentrar persistência e transações.
+4. Gravar auditoria na mesma transação quando a regra exigir atomicidade.
+5. Testar contratos, autorização, regras, persistência e concorrência relevantes.
 
-`ExampleItem` é uma referência inicial, não um gerador de domínio. O Plop é
-restrito a modelos explicitamente aprovados em sua política; o código gerado
-precisa de revisão e testes de autorização e isolamento.
+`organizer` é a referência para o fluxo Interface → Action → Service →
+Repository → Prisma. `ExampleItem` permanece referência de componentes e não
+foi refatorado para esse fluxo. O Plop é restrito a modelos explicitamente aprovados em sua política; o código
+gerado precisa de revisão e testes de autorização.
 
 ## Autenticação e autorização
 
 - O NextAuth usa o provedor de credenciais (e-mail e senha).
 - Senhas são verificadas com Argon2; o banco guarda o hash, nunca a senha em
   texto claro.
-- A sessão usa estratégia JWT e inclui o identificador do usuário e o
-  `tenantId`.
-- Para operações protegidas, o ator é conferido novamente no banco pelo par
-  usuário/tenant. A autorização administrativa é verificada nas Server Actions
-  e nas leituras da feature `ExampleItem`.
+- A sessão usa estratégia JWT. A autenticação consulta o estado atual do usuário;
+  sessões ORGANIZER também conferem vínculo, atividade e versão da organização.
+  Inativar a organização invalida sessões anteriores mesmo após reativação.
+- Para operações protegidas, o ator é conferido novamente no banco. O acesso
+  administrativo é verificado no servidor; a F01 não cria contas.
 - Não há cadastro público de usuários. O seed cria apenas um administrador
   local para desenvolvimento.
 
@@ -105,8 +105,8 @@ integração.
 ### Auditoria
 
 Operações bem-sucedidas de criação, atualização, exclusão e login gravam
-metadados em `audit_logs`: tenant, ator, ação, entidade e identificador da
-entidade. Payloads da operação não são copiados para o log.
+metadados em `audit_logs`: ator, ação, entidade e identificador da entidade.
+Payloads da operação não são copiados para o log.
 
 ### Rate limit
 
@@ -125,10 +125,10 @@ Produção exige `AUTH_SECRET` (ou `NEXTAUTH_SECRET`) forte e privado.
 
 O Docker Compose executa PostgreSQL 16 com dois bancos independentes:
 
-| Banco                   | Uso                                  |
-| ----------------------- | ------------------------------------ |
-| `software_starter_dev`  | Aplicação local e seed demonstrativo |
-| `software_starter_test` | Testes de integração que usam banco  |
+| Banco               | Uso                                  |
+| ------------------- | ------------------------------------ |
+| `trekking_hub_dev`  | Aplicação local e seed demonstrativo |
+| `trekking_hub_test` | Testes de integração que usam banco  |
 
 O volume é nomeado e mantido entre paradas. A aplicação Next.js executa no host
 via pnpm; o container fornece somente PostgreSQL. A porta padrão do host é

@@ -9,59 +9,160 @@ datasource db {
 
 enum Role {
   ADMIN
+  ORGANIZER
 }
 
-model Tenant {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum Difficulty {
+  UNCLASSIFIED
+  EASY
+  MODERATE
+  HARD
+}
 
-  users        User[]
-  exampleItems ExampleItem[]
-  auditLogs    AuditLog[]
+enum TripFormat {
+  DAY_TRIP
+  MULTI_DAY
+}
 
-  @@map("tenants")
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+enum OccurrenceStatus {
+  SCHEDULED
+  CANCELLED
+  FINISHED
+}
+
+enum AvailabilityStatus {
+  UNKNOWN
+  AVAILABLE
+  LAST_SPOTS
+  SOLD_OUT
+}
+
+enum ReviewStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 model User {
   id           String   @id @default(cuid())
-  tenantId     String
   name         String
   email        String   @unique
   passwordHash String
-  role         Role     @default(ADMIN)
+  role         Role
+  organizerId  String?
+  isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  auditLogs AuditLog[]
+  organizer     Organizer? @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  auditLogs     AuditLog[]
+  reviewedTrips Trip[]
 
-  @@unique([tenantId, id])
-  @@index([tenantId])
+  @@index([organizerId])
   @@map("users")
+}
+
+model Organizer {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  isActive       Boolean  @default(false)
+  sessionVersion Int      @default(0)
+  description    String?
+  whatsapp       String?
+  instagramUrl   String?
+  websiteUrl     String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  users       User[]
+  itineraries Itinerary[]
+
+  @@map("organizers")
+}
+
+model Itinerary {
+  id                     String     @id @default(cuid())
+  organizerId            String
+  title                  String
+  description            String?
+  mainDestination        String?
+  additionalDestinations String[]   @default([])
+  activityType           String?
+  difficulty             Difficulty @default(UNCLASSIFIED)
+  difficultyOriginal     String?
+  distanceKm             Decimal?   @db.Decimal(8, 2)
+  elevationGainM         Int?
+  createdAt              DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime   @updatedAt @db.Timestamptz(3)
+
+  organizer Organizer @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  trips     Trip[]
+
+  @@index([organizerId])
+  @@map("itineraries")
+}
+
+model Trip {
+  id                    String             @id @default(cuid())
+  itineraryId           String
+  isActive              Boolean            @default(true)
+  slug                  String             @unique
+  startDate             DateTime?          @db.Date
+  endDate               DateTime?          @db.Date
+  departureAt           DateTime?          @db.Timestamptz(3)
+  returnAt              DateTime?          @db.Timestamptz(3)
+  format                TripFormat?
+  basePrice             Decimal?           @db.Decimal(12, 2)
+  priceDetails          String?
+  paymentConditions     String?
+  includedItems         String?
+  excludedItems         String?
+  logisticsDetails      String?
+  sourceReference       String?
+  sourceUrl             String?
+  lastVerifiedAt        DateTime?          @db.Timestamptz(3)
+  publicationStatus     PublicationStatus  @default(DRAFT)
+  occurrenceStatus      OccurrenceStatus   @default(SCHEDULED)
+  availabilityStatus    AvailabilityStatus @default(UNKNOWN)
+  reviewStatus          ReviewStatus       @default(NOT_SUBMITTED)
+  reviewedById          String?
+  reviewedAt            DateTime?          @db.Timestamptz(3)
+  remainingSpots        Int?
+  availabilityUpdatedAt DateTime?          @db.Timestamptz(3)
+  createdAt             DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime           @updatedAt @db.Timestamptz(3)
+
+  itinerary  Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Restrict)
+  reviewedBy User?     @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@index([itineraryId])
+  @@index([reviewedById])
+  @@index([publicationStatus, occurrenceStatus, availabilityStatus, startDate])
+  @@map("trips")
 }
 
 model ExampleItem {
   id          String   @id @default(cuid())
-  tenantId    String
   name        String
   description String?
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-
-  @@unique([tenantId, id])
-  @@index([tenantId])
-  @@index([tenantId, name])
+  @@index([name])
   @@map("example_items")
 }
 
 model AuditLog {
   id        String   @id @default(cuid())
-  tenantId  String
   actorId   String?
   action    String
   entity    String
@@ -69,12 +170,11 @@ model AuditLog {
   payload   String?
   createdAt DateTime @default(now())
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  actor  User?  @relation(fields: [tenantId, actorId], references: [tenantId, id], onDelete: Restrict)
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
 
-  @@index([tenantId, createdAt])
-  @@index([tenantId, entity, entityId])
-  @@index([tenantId, actorId])
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([actorId])
   @@map("audit_logs")
 }
 

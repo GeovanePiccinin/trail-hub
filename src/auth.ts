@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import { prisma } from "@/lib/db/prisma";
+import { isSessionValid } from "@/lib/auth/session-policy";
 import { writeAuditLog } from "@/lib/audit/audit-log";
 import {
   enforceLoginRateLimit,
@@ -47,9 +48,18 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           where: {
             email,
           },
+          include: {
+            organizer: {
+              select: { isActive: true, sessionVersion: true },
+            },
+          },
         });
 
-        if (!user) {
+        if (
+          !user ||
+          !user.isActive ||
+          (user.role === "ORGANIZER" && !user.organizer?.isActive)
+        ) {
           return null;
         }
 
@@ -63,7 +73,6 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
         }
 
         await writeAuditLog({
-          tenantId: user.tenantId,
           actorId: user.id,
           action: "login",
           entity: "User",
@@ -74,7 +83,12 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           id: user.id,
           name: user.name,
           email: user.email,
-          tenantId: user.tenantId,
+          ...(user.role === "ORGANIZER" && user.organizerId && user.organizer
+            ? {
+                organizerId: user.organizerId,
+                organizerSessionVersion: user.organizer.sessionVersion,
+              }
+            : {}),
         };
       },
     }),
@@ -87,19 +101,40 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.tenantId = user.tenantId;
+        token.organizerId = user.organizerId;
+        token.organizerSessionVersion = user.organizerSessionVersion;
       }
+      if (!token.sub) return null;
 
-      return token;
+      const currentUser = await prisma.user.findUnique({
+        where: { id: token.sub },
+        select: {
+          role: true,
+          isActive: true,
+          organizerId: true,
+          organizer: { select: { isActive: true, sessionVersion: true } },
+        },
+      });
+
+      return isSessionValid(currentUser, {
+        organizerId: token.organizerId,
+        organizerSessionVersion: token.organizerSessionVersion,
+      })
+        ? token
+        : null;
     },
-
     async session({ session, token }) {
-      if (!token.sub || typeof token.tenantId !== "string") {
+      if (!token.sub) {
         return session;
       }
 
       session.user.id = token.sub;
-      session.user.tenantId = token.tenantId;
+      session.user.organizerId =
+        typeof token.organizerId === "string" ? token.organizerId : undefined;
+      session.user.organizerSessionVersion =
+        typeof token.organizerSessionVersion === "number"
+          ? token.organizerSessionVersion
+          : undefined;
 
       return session;
     },

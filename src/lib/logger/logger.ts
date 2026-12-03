@@ -44,7 +44,6 @@ const loggerOptions: pino.LoggerOptions = {
       ? {
           operationId: context.operationId,
           operation: context.operation,
-          ...(context.tenantId ? { tenantId: context.tenantId } : {}),
         }
       : {};
   },

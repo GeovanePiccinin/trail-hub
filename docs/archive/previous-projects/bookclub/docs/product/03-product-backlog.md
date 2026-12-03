@@ -31,16 +31,16 @@ Organizar demandas do produto em épicos, histórias e critérios de aceite, dis
 
 ## 3. Mapa de épicos
 
-| Épico | Resultado esperado | Software-base P0 | Alunos P1 | Futuro P2 |
-|---|---|---|---|---|
-| EP-01 — Apresentação pública | Visitante entende o clube | Página inicial e navegação | Estados vazios e acessibilidade | Conteúdo editorial avançado |
-| EP-02 — Catálogo bibliográfico | Livros reutilizáveis e editáveis | Cadastro, edição e consulta manual | Busca/filtro simples e validações | Integração com APIs |
-| EP-03 — Ciclos de leitura | Livro atual e histórico consistentes | Criar, editar, encerrar e consultar ciclos | Filtros/melhorias no histórico | Ciclos paralelos |
-| EP-04 — Agenda de encontros | Programação consultável e administrável | CRUD mínimo e exibição pública segura | Ordenação, filtros e usabilidade | RSVP, presença, lembretes |
-| EP-05 — Acesso e segurança | Administração protegida | Login administrativo e autorização | Testes de autorização e acessibilidade | Contas e papéis de membros |
-| EP-06 — Participação comunitária | Escolha coletiva quando necessária | Nenhum requisito obrigatório | Sugestões simples, se validadas | Votação, comentários, resenhas |
-| EP-07 — Qualidade e operação | Produto executável e sustentável | Testes, CI, deploy, README e dados de exemplo | Testes adicionais e correções | Observabilidade avançada |
-| EP-08 — Experiência didática | Processo replicável | Kit, templates e snapshot inicial | PRs, reviews, retrospectiva e handover | Novos snapshots e edições |
+| Épico                            | Resultado esperado                      | Software-base P0                              | Alunos P1                              | Futuro P2                      |
+| -------------------------------- | --------------------------------------- | --------------------------------------------- | -------------------------------------- | ------------------------------ |
+| EP-01 — Apresentação pública     | Visitante entende o clube               | Página inicial e navegação                    | Estados vazios e acessibilidade        | Conteúdo editorial avançado    |
+| EP-02 — Catálogo bibliográfico   | Livros reutilizáveis e editáveis        | Cadastro, edição e consulta manual            | Busca/filtro simples e validações      | Integração com APIs            |
+| EP-03 — Ciclos de leitura        | Livro atual e histórico consistentes    | Criar, editar, encerrar e consultar ciclos    | Filtros/melhorias no histórico         | Ciclos paralelos               |
+| EP-04 — Agenda de encontros      | Programação consultável e administrável | CRUD mínimo e exibição pública segura         | Ordenação, filtros e usabilidade       | RSVP, presença, lembretes      |
+| EP-05 — Acesso e segurança       | Administração protegida                 | Login administrativo e autorização            | Testes de autorização e acessibilidade | Contas e papéis de membros     |
+| EP-06 — Participação comunitária | Escolha coletiva quando necessária      | Nenhum requisito obrigatório                  | Sugestões simples, se validadas        | Votação, comentários, resenhas |
+| EP-07 — Qualidade e operação     | Produto executável e sustentável        | Testes, CI, deploy, README e dados de exemplo | Testes adicionais e correções          | Observabilidade avançada       |
+| EP-08 — Experiência didática     | Processo replicável                     | Kit, templates e snapshot inicial             | PRs, reviews, retrospectiva e handover | Novos snapshots e edições      |
 
 ## 4. Histórias P0 — software-base antes do ingresso
 
@@ -181,16 +181,16 @@ Organizar demandas do produto em épicos, histórias e critérios de aceite, dis
 
 ## 6. P2 — evolução condicional, sem compromisso de entrega
 
-| ID | Épico | História/feature candidata | Critério para avançar | Principal dependência |
-|---|---|---|---|---|
-| PB-201 | EP-06 | Votação simples da próxima leitura | Organizador confirma processo de escolha e elegibilidade | Membros/identidade, opções, prazo e regra de desempate |
-| PB-202 | EP-02 | Busca/importação por Open Library ou Google Books | Benefício supera digitação e dependência externa | Licenças, atribuição, limites, deduplicação e edição manual |
-| PB-203 | EP-05 | Gestão de membros e papéis | Há ações restritas por membro ou conteúdo privado | Política de cadastro, convite e privacidade |
-| PB-204 | EP-06 | Comentários vinculados ao ciclo | Clube deseja discussão na plataforma | Moderação, publicação, autoria e spoilers |
-| PB-205 | EP-06 | Resenhas vinculadas a autor e livro | Demanda real por memória opinativa | Privacidade, moderação, vínculo opcional com ciclo |
-| PB-206 | EP-04 | Confirmação de presença / lembretes | Logística atual gera problema relevante | Identidade, consentimento, notificações |
-| PB-207 | EP-03 | Leituras paralelas | Clube realmente opera múltiplos ciclos simultâneos | Rever hipótese de leitura principal única |
-| PB-208 | EP-07 | Observabilidade operacional adicional | Operação exige diagnóstico além do mínimo | Custos, privacidade e hospedagem |
+| ID     | Épico | História/feature candidata                        | Critério para avançar                                    | Principal dependência                                       |
+| ------ | ----- | ------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------- |
+| PB-201 | EP-06 | Votação simples da próxima leitura                | Organizador confirma processo de escolha e elegibilidade | Membros/identidade, opções, prazo e regra de desempate      |
+| PB-202 | EP-02 | Busca/importação por Open Library ou Google Books | Benefício supera digitação e dependência externa         | Licenças, atribuição, limites, deduplicação e edição manual |
+| PB-203 | EP-05 | Gestão de membros e papéis                        | Há ações restritas por membro ou conteúdo privado        | Política de cadastro, convite e privacidade                 |
+| PB-204 | EP-06 | Comentários vinculados ao ciclo                   | Clube deseja discussão na plataforma                     | Moderação, publicação, autoria e spoilers                   |
+| PB-205 | EP-06 | Resenhas vinculadas a autor e livro               | Demanda real por memória opinativa                       | Privacidade, moderação, vínculo opcional com ciclo          |
+| PB-206 | EP-04 | Confirmação de presença / lembretes               | Logística atual gera problema relevante                  | Identidade, consentimento, notificações                     |
+| PB-207 | EP-03 | Leituras paralelas                                | Clube realmente opera múltiplos ciclos simultâneos       | Rever hipótese de leitura principal única                   |
+| PB-208 | EP-07 | Observabilidade operacional adicional             | Operação exige diagnóstico além do mínimo                | Custos, privacidade e hospedagem                            |
 
 **Fora do MVP:** chat em tempo real, vídeo integrado, feed social amplo, IA de recomendação, gamificação, estatísticas individuais sofisticadas, comércio de livros, distribuição de e-books protegidos, app nativo e multiclube completo. Não transformar esses itens em issues sem nova decisão de produto.
 
@@ -198,16 +198,16 @@ Organizar demandas do produto em épicos, histórias e critérios de aceite, dis
 
 Estas são entregas da **Fábrica**, não funcionalidades para o leitor. Devem ser geridas no repositório `software-engineering-studio` ou como tarefas de governança do projeto, com vínculos para issues do software quando pertinente.
 
-| ID | Entrega / responsável sugerido | Critério verificável | Momento |
-|---|---|---|---|
-| ED-001 | Templates de issue/PR e convenções — mentor | Templates incluem contexto, CA, testes, evidências, riscos e declaração de uso de IA | Antes do piloto |
-| ED-002 | Guia de onboarding — mentor | Aluno consegue instalar, executar testes e localizar arquitetura/fluxo de PR | Antes do piloto |
-| ED-003 | DoR, DoD e fluxo Scrumban — mentor | Regras publicadas e aplicáveis às issues e revisões | Antes do piloto |
-| ED-004 | Snapshot educacional inicial — mentor | Tag estável, instruções de execução, limites funcionais e dados de exemplo | Antes do piloto |
-| ED-005 | Feature de referência ponta a ponta — mentor | Exemplo auditável de issue → PR → review → CI → merge → validação; pode usar edição demonstrativa ou outra feature, sem retirar função crítica da base | Antes/durante preparação |
-| ED-006 | Registro de aprendizagem e handover — alunos, mentor | Cada participante registra decisões, testes, feedback recebido, uso de IA e pendências | Durante piloto |
-| ED-007 | Retrospectiva e avaliação exploratória — mentor/alunos | Registro de dificuldades, horas de supervisão, qualidade e percepção de aprendizagem; dados tratados eticamente | Semana 4 |
-| ED-008 | Guia de replicação — mentor | Outro professor encontra instruções de cópia da versão educacional e operação da edição | Após validação do piloto |
+| ID     | Entrega / responsável sugerido                         | Critério verificável                                                                                                                                   | Momento                  |
+| ------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| ED-001 | Templates de issue/PR e convenções — mentor            | Templates incluem contexto, CA, testes, evidências, riscos e declaração de uso de IA                                                                   | Antes do piloto          |
+| ED-002 | Guia de onboarding — mentor                            | Aluno consegue instalar, executar testes e localizar arquitetura/fluxo de PR                                                                           | Antes do piloto          |
+| ED-003 | DoR, DoD e fluxo Scrumban — mentor                     | Regras publicadas e aplicáveis às issues e revisões                                                                                                    | Antes do piloto          |
+| ED-004 | Snapshot educacional inicial — mentor                  | Tag estável, instruções de execução, limites funcionais e dados de exemplo                                                                             | Antes do piloto          |
+| ED-005 | Feature de referência ponta a ponta — mentor           | Exemplo auditável de issue → PR → review → CI → merge → validação; pode usar edição demonstrativa ou outra feature, sem retirar função crítica da base | Antes/durante preparação |
+| ED-006 | Registro de aprendizagem e handover — alunos, mentor   | Cada participante registra decisões, testes, feedback recebido, uso de IA e pendências                                                                 | Durante piloto           |
+| ED-007 | Retrospectiva e avaliação exploratória — mentor/alunos | Registro de dificuldades, horas de supervisão, qualidade e percepção de aprendizagem; dados tratados eticamente                                        | Semana 4                 |
+| ED-008 | Guia de replicação — mentor                            | Outro professor encontra instruções de cópia da versão educacional e operação da edição                                                                | Após validação do piloto |
 
 **Observação:** exemplos de tags no Guia Mestre (`edu/base-auth`, `edu/catalogo-v1` etc.) são ilustrativos; não afirmar que já existem. A feature de agenda é uma candidata histórica para demonstração do fluxo, mas o corte aqui mantém a agenda essencial na base, como recomendado no benchmarking.
 
@@ -215,12 +215,12 @@ Estas são entregas da **Fábrica**, não funcionalidades para o leitor. Devem s
 
 Capacidade nominal: **3–4 alunos × 3–4 h/semana × 4 semanas = 36–64 horas-aluno brutas**, incluindo onboarding, comunicação, leitura de código, testes e revisões. **Não** converter integralmente esse total em horas de implementação. A disponibilidade do mentor é uma restrição independente.
 
-| Semana | Objetivo didático | Pool candidato de issues | Evidência |
-|---|---|---|---|
-| 1 | Onboarding e primeiro PR de risco baixo | PB-101 ou ajuste documental/teste S | PR pequeno revisado e CI verde |
-| 2 | Sprint 1: valor observável e testes | PB-102, PB-103 ou PB-105, após refinamento | Mudança publicada e validada |
-| 3 | Sprint 2: autonomia e qualidade | PB-104, PB-106, PB-107 ou PB-108 | PR com testes, revisão e feedback |
-| 4 | Sustentação, handover e retrospectiva | PB-109 somente se houver bug real; pendências pequenas | Release/validação, registro de aprendizado |
+| Semana | Objetivo didático                       | Pool candidato de issues                               | Evidência                                  |
+| ------ | --------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| 1      | Onboarding e primeiro PR de risco baixo | PB-101 ou ajuste documental/teste S                    | PR pequeno revisado e CI verde             |
+| 2      | Sprint 1: valor observável e testes     | PB-102, PB-103 ou PB-105, após refinamento             | Mudança publicada e validada               |
+| 3      | Sprint 2: autonomia e qualidade         | PB-104, PB-106, PB-107 ou PB-108                       | PR com testes, revisão e feedback          |
+| 4      | Sustentação, handover e retrospectiva   | PB-109 somente se houver bug real; pendências pequenas | Release/validação, registro de aprendizado |
 
 **Política de seleção:** priorizar 1 issue S por aluno de cada vez; limitar trabalho em progresso; manter issues reservas; reduzir escopo em vez de sacrificar review, testes e validação. Não prometer PB-110 nem PB-201 no piloto sem regras e capacidade. Um mesmo item pode atravessar semanas se a revisão exigir ajustes.
 
@@ -249,31 +249,31 @@ A base estará apta para o piloto quando for possível demonstrar, com dados de 
 
 ## 12. Perguntas bloqueantes e pontos para refinamento
 
-| ID | Questão | Impacto |
-|---|---|---|
-| Q-01 | Uma leitura principal ativa ou ciclos paralelos? | PB-004/005 e PB-207 |
-| Q-02 | Quais dados do encontro são públicos? Links, endereços e contatos podem ser restritos? | PB-001/008/009 e segurança |
-| Q-03 | Encontro precisa sempre estar associado a ciclo? Como lidar com cancelamento e datas passadas? | PB-008/106 |
-| Q-04 | Quem administra? Como provisionar/revogar acessos? | PB-014 |
-| Q-05 | Há histórico real a importar e qual sua qualidade? | PB-006/007 e preparação de dados |
-| Q-06 | O clube realmente quer sugestões e votações digitais? Quem pode participar? | PB-110/201/203 |
-| Q-07 | Qual é o mínimo útil para o organizador testar a aplicação? | Aceite do MVP e priorização |
-| Q-08 | Há disponibilidade de mentor, orçamento e hospedagem? | Arquitetura e viabilidade do piloto |
-| Q-09 | Qual licença será adotada para software e kit? | Distribuição e replicação |
+| ID   | Questão                                                                                        | Impacto                             |
+| ---- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Q-01 | Uma leitura principal ativa ou ciclos paralelos?                                               | PB-004/005 e PB-207                 |
+| Q-02 | Quais dados do encontro são públicos? Links, endereços e contatos podem ser restritos?         | PB-001/008/009 e segurança          |
+| Q-03 | Encontro precisa sempre estar associado a ciclo? Como lidar com cancelamento e datas passadas? | PB-008/106                          |
+| Q-04 | Quem administra? Como provisionar/revogar acessos?                                             | PB-014                              |
+| Q-05 | Há histórico real a importar e qual sua qualidade?                                             | PB-006/007 e preparação de dados    |
+| Q-06 | O clube realmente quer sugestões e votações digitais? Quem pode participar?                    | PB-110/201/203                      |
+| Q-07 | Qual é o mínimo útil para o organizador testar a aplicação?                                    | Aceite do MVP e priorização         |
+| Q-08 | Há disponibilidade de mentor, orçamento e hospedagem?                                          | Arquitetura e viabilidade do piloto |
+| Q-09 | Qual licença será adotada para software e kit?                                                 | Distribuição e replicação           |
 
 ## 13. Rastreabilidade e controle de mudanças
 
-| Direção de origem | Reflexo no backlog | Estado |
-|---|---|---|
-| VP-001/002; BM-002 | EP-01 a EP-04 como núcleo | Direção aprovada; detalhamento proposto |
-| VP-004; BM-004 | PB-004/006/007; teste de releitura | Direção aprovada |
-| VP-003; BM-006 | PB-110 e PB-201 a PB-205 como evolução | Recomendação/hipótese |
-| VP-005; BM-009 | Primeiro deploy para um clube | Proposta operacional |
-| VP-006; BM-009 | P0 antes dos alunos; P1 incremental | Direção aprovada; corte proposto |
-| VP-007; BM-007 | Regra de leitura principal | Hipótese aberta |
-| DEC-003/005/006/007/010 | EP-07, EP-08, ED-001 a ED-008 | Princípios aprovados; execução pendente |
-| DEC-011 | Agenda como feature demonstrativa | Exemplo, não obrigação |
-| DEC-012 | Stack candidata | Pendente de ADR |
+| Direção de origem       | Reflexo no backlog                     | Estado                                  |
+| ----------------------- | -------------------------------------- | --------------------------------------- |
+| VP-001/002; BM-002      | EP-01 a EP-04 como núcleo              | Direção aprovada; detalhamento proposto |
+| VP-004; BM-004          | PB-004/006/007; teste de releitura     | Direção aprovada                        |
+| VP-003; BM-006          | PB-110 e PB-201 a PB-205 como evolução | Recomendação/hipótese                   |
+| VP-005; BM-009          | Primeiro deploy para um clube          | Proposta operacional                    |
+| VP-006; BM-009          | P0 antes dos alunos; P1 incremental    | Direção aprovada; corte proposto        |
+| VP-007; BM-007          | Regra de leitura principal             | Hipótese aberta                         |
+| DEC-003/005/006/007/010 | EP-07, EP-08, ED-001 a ED-008          | Princípios aprovados; execução pendente |
+| DEC-011                 | Agenda como feature demonstrativa      | Exemplo, não obrigação                  |
+| DEC-012                 | Stack candidata                        | Pendente de ADR                         |
 
 **Decisões propostas para aprovação:** (R-01) P0 inclui CRUD mínimo de livros/ciclos/encontros e histórico; (R-02) alunos priorizam melhorias S em fluxos existentes; (R-03) sugestão só entra no piloto após descoberta e definição de identidade; (R-04) kit didático tem backlog próprio; (R-05) estimativas são relativas e reavaliadas após arquitetura. Nenhuma destas propostas altera automaticamente o Guia Mestre.
 

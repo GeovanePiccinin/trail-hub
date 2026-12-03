@@ -1,1 +1,1 @@
-CREATE DATABASE software_starter_test;
+CREATE DATABASE trekking_hub_test;

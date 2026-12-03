@@ -26,13 +26,22 @@ do pnpm para configurar o gerenciador, não um script do projeto.
 
 O serviço do Compose mantém bancos independentes:
 
-- `software_starter_dev` para desenvolvimento e seed.
-- `software_starter_test` para testes.
+- `trekking_hub_dev` para desenvolvimento e seed.
+- `trekking_hub_test` para testes.
 
 Ambos usam credenciais de exemplo locais e um volume nomeado do projeto. O
 Compose cria o banco de teste na inicialização de um volume novo. `pnpm
 db:down` para o container, mas preserva o volume. Não remova o volume sem
 confirmar que os dados locais podem ser apagados.
+
+### Estado da preparação local (2026-12-02)
+
+Os dois bancos foram criados e tiveram a conexão verificada. Após autorização,
+as migrations ativas foram aplicadas em `trekking_hub_test` e
+`trekking_hub_dev`. O seed demonstrativo foi executado apenas em desenvolvimento,
+com autorização; `pnpm run setup` também executa seed em desenvolvimento.
+A migration aditiva de versão de sessão da F01 também foi aplicada aos dois
+bancos, sem seed ou reset adicionais.
 
 ## Comandos locais
 
@@ -61,7 +70,7 @@ original.
 
 ## Testes e CI
 
-Testes locais usam `software_starter_test`, nunca dados de desenvolvimento. O
+Testes locais usam `trekking_hub_test`, nunca dados de desenvolvimento. O
 runner exige `.env.test`, valida que `DATABASE_URL` e `TEST_DATABASE_URL`
 apontam ao mesmo banco de teste, rejeita destinos inesperados/não locais e
 remove variáveis PostgreSQL herdadas do processo.
@@ -77,11 +86,17 @@ valide o destino com `pnpm db:check:production` e confirme host, banco e schema.
 Não use comandos de reset em produção. O seed demonstrativo é desativado nesse
 ambiente.
 
-## Baseline do starter
+## Baseline e migration I01
 
-O schema ativo e a migration inicial definem o starter: usuários e itens de
-exemplo tenant-scoped, auditoria e rate limit. O histórico do sistema de
-agendamentos está preservado em `prisma/migrations-legacy/` e não faz parte do
-caminho ativo. O seed cria apenas um administrador local e um item de exemplo.
+O schema ativo inclui usuários, itens de exemplo, auditoria, rate limit e o
+modelo I01 de organizadores, roteiros e passeios, sem tenancy. A migration
+incremental I01 foi aplicada nos bancos locais de teste e desenvolvimento.
+A F01 verifica atividade e sessão na autenticação e oferece gestão
+administrativa de organizações. Propriedade e aprovação de ofertas ainda não
+estão implementadas; não habilite ORGANIZER como produto operacional.
+
+O histórico de migrations de um projeto anterior está preservado em
+`prisma/migrations-legacy/` e não faz parte do caminho ativo. O seed cria
+apenas um administrador local e um item de exemplo.
 Não aponte esta configuração a um banco existente nem aplique o histórico
 arquivado ao banco do sistema original.

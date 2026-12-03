@@ -1,7 +1,7 @@
 # Software Starter
 
 Base full-stack reutilizável para iniciar aplicações web e evoluí-las de forma
-incremental. Inclui autenticação, autorização administrativa, multi-tenancy,
+incremental. Inclui autenticação, autorização administrativa,
 persistência PostgreSQL, tratamento de erros, observabilidade e uma feature CRUD
 de referência. Não implementa um domínio de produto específico.
 
@@ -50,11 +50,26 @@ pnpm test
 - [Contribuição](./CONTRIBUTING.md): branches, commits, revisão e validação.
 - [Desenvolvimento com IA](./docs/ai-assisted-development.md): uso responsável
   de ferramentas de IA.
+- [Project Charter do Trekking Hub](./docs/product/01-project-charter.md) e
+  [PRD do MVP Catálogo](./docs/product/04-mvp-catalogo.md): contexto e escopo
+  proposto do produto.
+- [Fundamentos técnicos](./docs/engineering/technical-foundations.md) e
+  [diagnóstico do starter](./docs/engineering/starter-assessment.md):
+  direcionadores e análise da base.
+- [Especificação I01](./docs/engineering/increment-01-spec.md),
+  [modelo lógico](./docs/engineering/data-model-i01.md) e
+  [plano de implementação](./docs/engineering/i01-implementation-plan.md):
+  proposta de catálogo e gestão por organizadores; a F01 administrativa está
+  implementada, enquanto catálogo e contas de organizadores permanecem futuros.
+- [F01 — gerenciamento de organizadores](./specs/F01-organizer-management/spec.md):
+  cadastro e situação das organizações pelo ADMIN.
 
 ## Stack
 
 Next.js, React, TypeScript, NextAuth, Prisma ORM, PostgreSQL, TanStack Query e
 Table, React Hook Form, Zod, Tailwind CSS, Vitest, ESLint, Pino e Sentry
-opcional. O schema e a feature de exemplo são próprios do starter; o histórico
-de migrations do sistema de agendamentos foi arquivado e não integra o caminho
-ativo.
+opcional. O schema já inclui o modelo I01, e a migration correspondente foi
+aplicada nos bancos locais de teste e desenvolvimento; a aprovação de ofertas
+ainda não está implementada.
+A feature de exemplo é própria do starter; migrations de um projeto anterior
+foram arquivadas e não integram o caminho ativo.

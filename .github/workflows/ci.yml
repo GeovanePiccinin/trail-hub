@@ -16,17 +16,17 @@ jobs:
         env:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
-          POSTGRES_DB: software_starter_test
+          POSTGRES_DB: trekking_hub_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U test -d software_starter_test"
+          --health-cmd "pg_isready -U test -d trekking_hub_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://test:test@localhost:5432/software_starter_test?schema=public
+      DATABASE_URL: postgresql://test:test@localhost:5432/trekking_hub_test?schema=public
 
     steps:
       - name: Checkout
@@ -48,8 +48,8 @@ jobs:
 
       - name: Configure isolated test and build databases
         run: |
-          PGPASSWORD=test createdb --host=127.0.0.1 --port=5432 --username=test software_starter_build
-          printf 'DATABASE_URL=postgresql://test:test@127.0.0.1:5432/software_starter_test?schema=public\nTEST_DATABASE_URL=postgresql://test:test@127.0.0.1:5432/software_starter_test?schema=public\n' > .env.test
+          PGPASSWORD=test createdb --host=127.0.0.1 --port=5432 --username=test trekking_hub_build
+          printf 'DATABASE_URL=postgresql://test:test@127.0.0.1:5432/trekking_hub_test?schema=public\nTEST_DATABASE_URL=postgresql://test:test@127.0.0.1:5432/trekking_hub_test?schema=public\n' > .env.test
 
       - name: Generate Prisma Client
         run: pnpm db:generate

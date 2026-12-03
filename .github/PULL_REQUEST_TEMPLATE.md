@@ -41,4 +41,4 @@
 - [ ] Revisei o diff e compreendo o código submetido, inclusive código gerado.
 - [ ] Não incluí segredos, credenciais ou dados pessoais.
 - [ ] Atualizei a documentação diretamente relacionada.
-- [ ] Considerei autorização e isolamento por tenant nas alterações de dados.
+- [ ] Considerei autenticação, autorização e acesso aos dados no servidor.

@@ -21,7 +21,6 @@ describe("writeAuditLog", () => {
     mocks.create.mockResolvedValue({});
 
     await writeAuditLog({
-      tenantId: "tenant-1",
       actorId: "user-1",
       action: "update",
       entity: "ExampleItem",
@@ -30,7 +29,6 @@ describe("writeAuditLog", () => {
 
     expect(mocks.create).toHaveBeenCalledWith({
       data: {
-        tenantId: "tenant-1",
         actorId: "user-1",
         action: "update",
         entity: "ExampleItem",

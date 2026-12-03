@@ -35,7 +35,7 @@ export async function getExampleItems(
 
     const query = exampleItemListQuerySchema.parse(input);
 
-    return findExampleItems(actor.tenantId, query);
+    return findExampleItems(query);
   });
 }
 
@@ -44,9 +44,8 @@ export async function createExampleItemAction(input: unknown): Promise<void> {
     const actor = await requireAuthenticatedActor();
     requireRole(actor, "ADMIN");
     const data = createExampleItemSchema.parse(input);
-    const exampleItemId = await createExampleItem(actor.tenantId, data);
+    const exampleItemId = await createExampleItem(data);
     await writeAuditLog({
-      tenantId: actor.tenantId,
       actorId: actor.id,
       action: "create",
       entity: "ExampleItem",
@@ -56,7 +55,6 @@ export async function createExampleItemAction(input: unknown): Promise<void> {
     logger.info(
       {
         operation: "exampleItem.create",
-        tenantId: actor.tenantId,
       },
       "Example item created",
     );
@@ -68,9 +66,8 @@ export async function updateExampleItemAction(input: unknown): Promise<void> {
     const actor = await requireAuthenticatedActor();
     requireRole(actor, "ADMIN");
     const data = updateExampleItemSchema.parse(input);
-    await updateExampleItem(actor.tenantId, data);
+    await updateExampleItem(data);
     await writeAuditLog({
-      tenantId: actor.tenantId,
       actorId: actor.id,
       action: "update",
       entity: "ExampleItem",
@@ -80,7 +77,6 @@ export async function updateExampleItemAction(input: unknown): Promise<void> {
     logger.info(
       {
         operation: "exampleItem.update",
-        tenantId: actor.tenantId,
         exampleItemId: data.id,
       },
       "Example item updated",
@@ -93,9 +89,8 @@ export async function deleteExampleItemAction(input: unknown): Promise<void> {
     const actor = await requireAuthenticatedActor();
     requireRole(actor, "ADMIN");
     const data = deleteExampleItemSchema.parse(input);
-    await deleteExampleItem(actor.tenantId, data.id);
+    await deleteExampleItem(data.id);
     await writeAuditLog({
-      tenantId: actor.tenantId,
       actorId: actor.id,
       action: "delete",
       entity: "ExampleItem",
@@ -105,7 +100,6 @@ export async function deleteExampleItemAction(input: unknown): Promise<void> {
     logger.info(
       {
         operation: "exampleItem.delete",
-        tenantId: actor.tenantId,
         exampleItemId: data.id,
       },
       "Example item deleted",

@@ -20,12 +20,10 @@ const {{camelCase entityName}}Select = {
 } satisfies Prisma.{{pascalCase entityName}}Select;
 
 export async function find{{pascalCase pluralName}}(
-  tenantId: string,
   query: {{pascalCase entityName}}ListQuery,
 ): Promise<{{pascalCase entityName}}ListResult> {
   const { search, page, pageSize, sortBy, sortDirection } = query;
   const where: Prisma.{{pascalCase entityName}}WhereInput = {
-    tenantId,
 {{#if hasSearchableFields}}
     ...(search
       ? {
@@ -75,12 +73,10 @@ export async function find{{pascalCase pluralName}}(
 }
 
 export async function create{{pascalCase entityName}}(
-  tenantId: string,
   input: Create{{pascalCase entityName}}Data,
 ): Promise<void> {
   await prisma.{{camelCase entityName}}.create({
     data: {
-      tenantId,
 {{#each fields}}
       {{name}}: {{{writeExpression}}},
 {{/each}}
@@ -89,13 +85,11 @@ export async function create{{pascalCase entityName}}(
 }
 
 export async function update{{pascalCase entityName}}(
-  tenantId: string,
   input: Update{{pascalCase entityName}}Data,
 ): Promise<void> {
   const result = await prisma.{{camelCase entityName}}.updateMany({
     where: {
       id: input.id,
-      tenantId,
     },
     data: {
 {{#each fields}}
@@ -110,13 +104,11 @@ export async function update{{pascalCase entityName}}(
 }
 
 export async function delete{{pascalCase entityName}}(
-  tenantId: string,
   {{camelCase entityName}}Id: string,
 ): Promise<void> {
   const result = await prisma.{{camelCase entityName}}.deleteMany({
     where: {
       id: {{camelCase entityName}}Id,
-      tenantId,
     },
   });
 

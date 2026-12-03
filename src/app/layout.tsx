@@ -16,7 +16,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Software Starter",
   description:
-    "Base full-stack reutilizável com autenticação, autorização, multi-tenancy e observabilidade.",
+    "Base full-stack reutilizável com autenticação, autorização e observabilidade.",
 };
 
 interface RootLayoutProps {

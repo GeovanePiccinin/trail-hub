@@ -21,6 +21,6 @@ manutenção.
 ## Orientações para agentes neste repositório
 
 As instruções de workspace ficam em
-`.github/copilot-instructions.md`. Elas reforçam isolamento por tenant,
-proteções de banco, arquitetura por feature e comandos de validação. Instruções
-de agente não substituem revisão humana, CI ou aprovação de PR.
+`.github/copilot-instructions.md`. Elas reforçam proteção de banco, autorização
+no servidor, arquitetura por feature e comandos de validação. Instruções de
+agente não substituem revisão humana, CI ou aprovação de PR.

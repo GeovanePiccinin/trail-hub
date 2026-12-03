@@ -10,40 +10,29 @@ enum State {
 
 model Article {
   id          String   @id @default(cuid())
-  tenantId    String
   title       String
   slug        String   @default("draft(slug)")
   body        String?
   state       State    @default(DRAFT)
   publishedAt DateTime?
   createdAt   DateTime @default(now())
-  tenant      Tenant   @relation(fields: [tenantId], references: [id])
   tags        Tag[]
-
-  @@index([tenantId])
 }
 
 model Document {
   id        String @id @default(cuid())
-  tenantId  String
   metadata  Json
 }
 
 model User {
   id           String @id @default(cuid())
-  tenantId     String
   passwordHash String
 }
 
 model ExampleRelation {
   id        String @id @default(cuid())
-  tenantId  String
   ownerId   String
   owner     ExampleOwner @relation(fields: [ownerId], references: [id])
-}
-
-model Tenant {
-  id String @id
 }
 
 model ExampleOwner {
@@ -55,10 +44,10 @@ model Tag {
 }
 
 model JoinRecord {
-  tenantId String
   articleId String
+  tagId     String
 
-  @@id([tenantId, articleId])
+  @@id([articleId, tagId])
 }
 `;
 
@@ -95,7 +84,7 @@ describe("parsePrismaSchema", () => {
     ]);
   });
 
-  it("does not offer models with tenant-scoped foreign-key relations", () => {
+  it("does not offer models with foreign-key relations", () => {
     expect(parsePrismaSchema(schema).map((model) => model.name)).not.toContain(
       "ExampleRelation",
     );

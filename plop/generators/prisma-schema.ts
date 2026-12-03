@@ -21,12 +21,7 @@ const prismaScalarTypes = new Set([
   "DateTime",
 ]);
 
-const generatedFieldNames = new Set([
-  "id",
-  "tenantId",
-  "createdAt",
-  "updatedAt",
-]);
+const generatedFieldNames = new Set(["id", "createdAt", "updatedAt"]);
 
 function extractBlockNames(schema: string, blockType: "model" | "enum") {
   const expression = new RegExp(
@@ -143,16 +138,7 @@ export function parsePrismaSchema(schema: string): PrismaSchemaModel[] {
         !match[4] &&
         /@id\b/.test(match[5] ?? ""),
     );
-    const hasStringTenantId = rawFields.some(
-      (match) => match[1] === "tenantId" && match[2] === "String" && !match[4],
-    );
-
-    if (
-      hasStringId &&
-      hasStringTenantId &&
-      !hasForeignKeyFields &&
-      fields.length > 0
-    ) {
+    if (hasStringId && !hasForeignKeyFields && fields.length > 0) {
       parsedModels.push({ name: modelName, fields });
     }
   }

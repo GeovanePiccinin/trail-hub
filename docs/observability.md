@@ -9,8 +9,8 @@ JSON estruturado.
 
 Server Actions passam por um tratamento compartilhado. Cada operação recebe um
 `operationId`, incluído nos logs e na mensagem segura de erro para falhas
-inesperadas. O tenant autenticado é associado ao contexto assíncrono da
-operação. Nomes, e-mails, telefones, conteúdo clínico, credenciais, cookies e
+inesperadas. O identificador e o nome da operação são associados ao contexto
+assíncrono. Nomes, e-mails, telefones, conteúdo privado, credenciais, cookies e
 tokens não devem ser incluídos nos logs de erro.
 
 Erros de validação, autenticação, autorização, domínio e rate limit são

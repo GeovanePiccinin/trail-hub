@@ -36,29 +36,29 @@ A plataforma propõe oferecer um lugar único para consultar e administrar essas
 
 ## 5. Público e papéis
 
-| Ator | Necessidade central | Possíveis ações |
-|---|---|---|
-| Visitante | Conhecer o clube e sua programação pública | Consultar apresentação, livros e encontros públicos |
-| Membro | Acompanhar a leitura coletiva e participar da comunidade | Consultar leituras, encontros e, em fases posteriores, sugerir, votar, comentar e resenhar |
-| Organizador | Conduzir o funcionamento do clube | Administrar livros, ciclos de leitura, encontros e, posteriormente, participação e moderação |
-| Mantenedor técnico | Preservar qualidade, segurança e disponibilidade | Corrigir falhas, revisar PRs, executar releases e manter a aplicação |
+| Ator               | Necessidade central                                      | Possíveis ações                                                                              |
+| ------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Visitante          | Conhecer o clube e sua programação pública               | Consultar apresentação, livros e encontros públicos                                          |
+| Membro             | Acompanhar a leitura coletiva e participar da comunidade | Consultar leituras, encontros e, em fases posteriores, sugerir, votar, comentar e resenhar   |
+| Organizador        | Conduzir o funcionamento do clube                        | Administrar livros, ciclos de leitura, encontros e, posteriormente, participação e moderação |
+| Mantenedor técnico | Preservar qualidade, segurança e disponibilidade         | Corrigir falhas, revisar PRs, executar releases e manter a aplicação                         |
 
 **Hipóteses de acesso:** visitantes terão acesso às informações públicas; ações administrativas exigirão autenticação e autorização; a necessidade de contas para membros dependerá das funcionalidades efetivamente selecionadas. O desenho exato de permissões ainda será refinado.
 
 ## 6. Modelo de domínio e relações
 
-| Conceito | Significado | Relações principais |
-|---|---|---|
-| Usuário | Pessoa com conta na plataforma | Pode integrar clubes e produzir conteúdo |
-| Clube | Comunidade organizada de leitores | Possui membros, ciclos de leitura e encontros |
-| Membro / associação | Vínculo entre usuário e clube, com papel e estado | Relaciona usuário a clube |
-| Livro | Obra bibliográfica cadastrada | Pode ser selecionada em diversos ciclos e clubes |
-| Leitura coletiva | Ocorrência de um clube ler determinado livro em certo período | Pertence a um clube; referencia um livro; pode ter encontros e discussões |
-| Encontro | Reunião presencial ou virtual | Pertence a um clube e pode estar associado a uma leitura coletiva |
-| Sugestão de livro | Proposta feita por participante | Indica livro candidato para leitura futura |
-| Votação / voto | Processo e manifestação de escolha | Relaciona clube, opções de livros e membros habilitados |
-| Comentário | Mensagem inserida em uma discussão | Vincula autor a uma leitura ou tópico; regras de spoilers a definir |
-| Resenha | Avaliação mais estruturada de uma obra | Vincula autor e livro; associação ao ciclo é opcional a avaliar |
+| Conceito            | Significado                                                   | Relações principais                                                       |
+| ------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Usuário             | Pessoa com conta na plataforma                                | Pode integrar clubes e produzir conteúdo                                  |
+| Clube               | Comunidade organizada de leitores                             | Possui membros, ciclos de leitura e encontros                             |
+| Membro / associação | Vínculo entre usuário e clube, com papel e estado             | Relaciona usuário a clube                                                 |
+| Livro               | Obra bibliográfica cadastrada                                 | Pode ser selecionada em diversos ciclos e clubes                          |
+| Leitura coletiva    | Ocorrência de um clube ler determinado livro em certo período | Pertence a um clube; referencia um livro; pode ter encontros e discussões |
+| Encontro            | Reunião presencial ou virtual                                 | Pertence a um clube e pode estar associado a uma leitura coletiva         |
+| Sugestão de livro   | Proposta feita por participante                               | Indica livro candidato para leitura futura                                |
+| Votação / voto      | Processo e manifestação de escolha                            | Relaciona clube, opções de livros e membros habilitados                   |
+| Comentário          | Mensagem inserida em uma discussão                            | Vincula autor a uma leitura ou tópico; regras de spoilers a definir       |
+| Resenha             | Avaliação mais estruturada de uma obra                        | Vincula autor e livro; associação ao ciclo é opcional a avaliar           |
 
 ### Regra de modelagem central
 
@@ -81,18 +81,18 @@ A plataforma propõe oferecer um lugar único para consultar e administrar essas
 
 ## 8. Capacidades do produto e evolução proposta
 
-| Capacidade | MVP funcional inicial | Evolução candidata |
-|---|---|---|
-| Página pública do clube | Sim | Conteúdo editorial mais rico |
-| Catálogo com detalhes dos livros | Sim | Busca, filtros avançados e importação por API |
-| Cadastro e manutenção de livros | Sim, manual | Integração com Open Library e/ou Google Books |
-| Livro atual / leitura coletiva | Sim | Vários ciclos paralelos, se houver necessidade real |
-| Agenda / encontros | Consulta e administração básica, conforme corte do software-base | Inscrições, presença, lembretes e integrações |
-| Histórico das leituras | Registro e consulta essenciais | Resumos, métricas e arquivo enriquecido |
-| Autenticação e autorização | Apenas o mínimo exigido para administrar o sistema | Gestão de membros e papéis mais granular |
-| Sugestão e votação | Não obrigatórias no MVP inicial | Primeiras candidatas de evolução |
-| Comentários e resenhas | Fora do MVP inicial | Discussões e resenhas moderadas |
-| Progresso individual, chat e recomendações por IA | Fora do MVP | Avaliar somente mediante demanda comprovada |
+| Capacidade                                        | MVP funcional inicial                                            | Evolução candidata                                  |
+| ------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
+| Página pública do clube                           | Sim                                                              | Conteúdo editorial mais rico                        |
+| Catálogo com detalhes dos livros                  | Sim                                                              | Busca, filtros avançados e importação por API       |
+| Cadastro e manutenção de livros                   | Sim, manual                                                      | Integração com Open Library e/ou Google Books       |
+| Livro atual / leitura coletiva                    | Sim                                                              | Vários ciclos paralelos, se houver necessidade real |
+| Agenda / encontros                                | Consulta e administração básica, conforme corte do software-base | Inscrições, presença, lembretes e integrações       |
+| Histórico das leituras                            | Registro e consulta essenciais                                   | Resumos, métricas e arquivo enriquecido             |
+| Autenticação e autorização                        | Apenas o mínimo exigido para administrar o sistema               | Gestão de membros e papéis mais granular            |
+| Sugestão e votação                                | Não obrigatórias no MVP inicial                                  | Primeiras candidatas de evolução                    |
+| Comentários e resenhas                            | Fora do MVP inicial                                              | Discussões e resenhas moderadas                     |
+| Progresso individual, chat e recomendações por IA | Fora do MVP                                                      | Avaliar somente mediante demanda comprovada         |
 
 A composição exata do MVP e, especialmente, a divisão entre **software-base pré-existente** e **features reservadas aos alunos** serão fechadas no backlog, após validação funcional. A orientação atual é iniciar o piloto com **uma base funcional**, não um projeto vazio: autenticação administrativa mínima, catálogo, leitura atual e consulta básica de agenda, com infraestrutura de testes e CI já operante. As features destinadas aos alunos deverão ser pequenas, úteis e incrementais.
 
@@ -162,16 +162,16 @@ O benchmarking detalhado, incluindo matriz de funcionalidades, evidências, data
 
 ## 16. Decisões e estado
 
-| ID | Decisão / direção | Situação |
-|---|---|---|
-| VP-001 | Produto centrado no clube e nas leituras coletivas, não em rede social geral | Direção aprovada |
-| VP-002 | Primeiro foco: organização de leituras e encontros | Direção aprovada |
-| VP-003 | Interação social como evolução incremental | Direção aprovada |
-| VP-004 | Distinguir livro de ciclo de leitura coletiva | Direção de modelagem aprovada |
-| VP-005 | Primeira implantação focada em um clube | Proposta operacional a validar |
-| VP-006 | Base funcional preexistente para entrada dos alunos | Direção recomendada; corte detalhado pendente |
-| VP-007 | Uma leitura principal ativa por clube | Hipótese a validar |
-| VP-008 | Funcionalidades e permissões finais do MVP | Pendentes de refinamento e validação |
+| ID     | Decisão / direção                                                            | Situação                                      |
+| ------ | ---------------------------------------------------------------------------- | --------------------------------------------- |
+| VP-001 | Produto centrado no clube e nas leituras coletivas, não em rede social geral | Direção aprovada                              |
+| VP-002 | Primeiro foco: organização de leituras e encontros                           | Direção aprovada                              |
+| VP-003 | Interação social como evolução incremental                                   | Direção aprovada                              |
+| VP-004 | Distinguir livro de ciclo de leitura coletiva                                | Direção de modelagem aprovada                 |
+| VP-005 | Primeira implantação focada em um clube                                      | Proposta operacional a validar                |
+| VP-006 | Base funcional preexistente para entrada dos alunos                          | Direção recomendada; corte detalhado pendente |
+| VP-007 | Uma leitura principal ativa por clube                                        | Hipótese a validar                            |
+| VP-008 | Funcionalidades e permissões finais do MVP                                   | Pendentes de refinamento e validação          |
 
 ## 17. Próximos entregáveis
 

@@ -1,0 +1,1 @@
+ALTER TABLE "organizers" ADD COLUMN "sessionVersion" INTEGER NOT NULL DEFAULT 0;

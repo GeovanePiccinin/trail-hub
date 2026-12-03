@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 export interface ObservabilityContext {
   operationId: string;
   operation: string;
-  tenantId?: string;
 }
 
 const storage = new AsyncLocalStorage<ObservabilityContext>();
@@ -22,13 +21,4 @@ export function runWithObservabilityContext<T>(
 
 export function getObservabilityContext(): ObservabilityContext | undefined {
   return storage.getStore();
-}
-
-export function addObservabilityContext(
-  context: Partial<Pick<ObservabilityContext, "tenantId">>,
-): void {
-  const current = storage.getStore();
-  if (current) {
-    Object.assign(current, context);
-  }
 }

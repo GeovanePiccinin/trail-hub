@@ -8,8 +8,8 @@ export interface DatabaseTarget {
 }
 
 const localDatabaseNames = {
-  development: "software_starter_dev",
-  test: "software_starter_test",
+  development: "trekking_hub_dev",
+  test: "trekking_hub_test",
 } as const;
 
 export function resolveDatabaseUrl(

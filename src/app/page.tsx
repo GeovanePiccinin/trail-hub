@@ -21,7 +21,7 @@ const highlights = [
     icon: ShieldCheck,
     title: "Acesso protegido",
     description:
-      "Autenticação por credenciais, autorização administrativa e isolamento de dados por tenant.",
+      "Autenticação por credenciais e autorização administrativa no servidor.",
   },
   {
     icon: Database,
@@ -63,9 +63,9 @@ export default function Home() {
               <span className="text-primary">pronta para crescer.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
-              Um starter full-stack com autenticação, autorização,
-              multi-tenancy, persistência, testes e observabilidade. Clone,
-              execute localmente e evolua a partir de uma feature funcional.
+              Um starter full-stack com autenticação, autorização, persistência,
+              testes e observabilidade. Clone, execute localmente e evolua a
+              partir de uma feature funcional.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link href="/login" className={buttonVariants({ size: "lg" })}>
@@ -129,8 +129,8 @@ export default function Home() {
             </h2>
             <p className="mt-4 leading-7 text-muted-foreground">
               A feature ExampleItem demonstra validação, Server Actions,
-              persistência tenant-scoped, autorização administrativa e interface
-              CRUD sem impor um domínio de produto.
+              persistência, autorização administrativa e interface CRUD sem
+              impor um domínio de produto.
             </p>
           </div>
 

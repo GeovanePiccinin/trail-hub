@@ -24,14 +24,11 @@ const exampleItemSelect = {
 } satisfies Prisma.ExampleItemSelect;
 
 export async function findExampleItems(
-  tenantId: string,
   query: ExampleItemListQuery,
 ): Promise<ExampleItemListResult> {
   const { search, page, pageSize, sortBy, sortDirection } = query;
 
   const where: Prisma.ExampleItemWhereInput = {
-    tenantId,
-
     ...(search
       ? {
           name: {
@@ -79,12 +76,10 @@ export async function findExampleItems(
 }
 
 export async function createExampleItem(
-  tenantId: string,
   input: CreateExampleItemData,
 ): Promise<string> {
   const item = await prisma.exampleItem.create({
     data: {
-      tenantId,
       name: input.name,
       description: input.description || null,
       active: input.active,
@@ -96,13 +91,11 @@ export async function createExampleItem(
 }
 
 export async function updateExampleItem(
-  tenantId: string,
   input: UpdateExampleItemData,
 ): Promise<void> {
   const result = await prisma.exampleItem.updateMany({
     where: {
       id: input.id,
-      tenantId,
     },
 
     data: {
@@ -117,14 +110,10 @@ export async function updateExampleItem(
   }
 }
 
-export async function deleteExampleItem(
-  tenantId: string,
-  exampleItemId: string,
-): Promise<void> {
+export async function deleteExampleItem(exampleItemId: string): Promise<void> {
   const result = await prisma.exampleItem.deleteMany({
     where: {
       id: exampleItemId,
-      tenantId,
     },
   });
 
