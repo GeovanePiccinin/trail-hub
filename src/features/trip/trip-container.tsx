@@ -6,8 +6,10 @@ import { toast } from "sonner";
 import type {
   AvailabilityStatus,
   PublicationStatus,
+  ReviewStatus,
   Role,
 } from "@/generated/prisma/enums";
+import { Textarea } from "@/components/ui/textarea";
 import { CrudFormDialog } from "@/components/crud/crud-form-dialog";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
@@ -31,6 +33,14 @@ import {
   updateTripAction,
 } from "./trip.actions";
 import type { TripItem, TripListQuery } from "./trip.query";
+import { DEFAULT_REJECTION_REASON } from "./trip.query";
+import {
+  approveTripAction,
+  publishTripAction,
+  rejectTripAction,
+  submitTripAction,
+  unpublishTripAction,
+} from "./trip-review.actions";
 import { TripForm, type TripSubmission } from "./trip-form";
 import { stopTypeLabels } from "./trip-stops-field";
 
@@ -51,6 +61,13 @@ const publicationLabels: Record<PublicationStatus, string> = {
 
 const formatLabels = { DAY_TRIP: "Bate-volta", MULTI_DAY: "Vários dias" };
 
+const reviewLabels: Record<ReviewStatus, string> = {
+  NOT_SUBMITTED: "Não enviado",
+  PENDING: "Aguardando revisão",
+  APPROVED: "Aprovado",
+  REJECTED: "Recusado",
+};
+
 function formatDate(value: string | null): string {
   if (!value) return "—";
   const [year, month, day] = value.split("-");
@@ -63,13 +80,21 @@ function formatPrice(value: number | null): string {
     : value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-export function TripContainer({ role }: { role: Role }) {
+export function TripContainer({
+  role,
+  reviewOnly = false,
+}: {
+  role: Role;
+  reviewOnly?: boolean;
+}) {
   const queryClient = useQueryClient();
   const controls = useListControls<SortField>({ initialPageSize: 10 });
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<TripItem>();
   const [viewing, setViewing] = useState<TripItem>();
   const [duplicating, setDuplicating] = useState<TripItem>();
+  const [rejecting, setRejecting] = useState<TripItem>();
+  const [reason, setReason] = useState("");
   const sort = controls.sorting[0];
   const sortBy: SortField =
     sort?.id === "createdAt" || sort?.id === "updatedAt"
@@ -81,6 +106,7 @@ export function TripContainer({ role }: { role: Role }) {
     pageSize: controls.pagination.pageSize,
     sortBy,
     sortDirection: sort ? (sort.desc ? "desc" : "asc") : "desc",
+    ...(reviewOnly ? { reviewStatus: "PENDING" as const } : {}),
   };
   const trips = useQuery({
     queryKey: ["trips", query],
@@ -131,8 +157,22 @@ export function TripContainer({ role }: { role: Role }) {
       setDuplicating(undefined);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["trips"] }),
+        queryClient.invalidateQueries({ queryKey: ["review-count"] }),
         queryClient.invalidateQueries({ queryKey: ["itineraries"] }),
         queryClient.invalidateQueries({ queryKey: ["trip-itinerary-options"] }),
+      ]);
+    },
+    onError,
+  });
+  const review = useMutation({
+    mutationFn: (run: () => Promise<unknown>) => run(),
+    onSuccess: async () => {
+      toast.success("Passeio atualizado.");
+      setRejecting(undefined);
+      setReason("");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["trips"] }),
+        queryClient.invalidateQueries({ queryKey: ["review-count"] }),
       ]);
     },
     onError,
@@ -158,63 +198,136 @@ export function TripContainer({ role }: { role: Role }) {
       header: "Preço base",
       cell: ({ getValue }) => formatPrice(getValue()),
     }),
-    helper.accessor("publicationStatus", {
+    helper.display({
+      id: "status",
       header: "Situação",
-      cell: ({ getValue }) => publicationLabels[getValue()],
+      cell: ({ row }) => (
+        <div>
+          <p>{publicationLabels[row.original.publicationStatus]}</p>
+          <p className="text-muted-foreground text-xs">
+            {reviewLabels[row.original.reviewStatus]}
+          </p>
+          {row.original.reviewStatus === "REJECTED" &&
+            row.original.rejectionReason && (
+              <p className="text-destructive max-w-56 text-xs">
+                {row.original.rejectionReason}
+              </p>
+            )}
+        </div>
+      ),
     }),
     helper.display({
       id: "actions",
       header: "Ações",
-      cell: ({ row }) => (
-        <div className="flex flex-wrap justify-end gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setViewing(row.original)}
-          >
-            Visualizar
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              setEditing(undefined);
-              setDuplicating(row.original);
-              setFormOpen(true);
-            }}
-          >
-            Duplicar
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              setEditing(row.original);
-              setFormOpen(true);
-            }}
-          >
-            Editar
-          </Button>
-        </div>
-      ),
+      cell: ({ row }) => {
+        const trip = row.original;
+        const admin = role === "ADMIN";
+        const canSubmit =
+          trip.reviewStatus === "NOT_SUBMITTED" ||
+          trip.reviewStatus === "REJECTED";
+        const run = (fn: () => Promise<unknown>) => review.mutate(fn);
+        return (
+          <div className="flex flex-wrap justify-end gap-1">
+            {canSubmit && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={review.isPending}
+                onClick={() => run(() => submitTripAction({ id: trip.id }))}
+              >
+                Enviar para revisão
+              </Button>
+            )}
+            {admin && trip.reviewStatus === "PENDING" && (
+              <>
+                <Button
+                  type="button"
+                  disabled={review.isPending}
+                  onClick={() => run(() => approveTripAction({ id: trip.id }))}
+                >
+                  Aprovar
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={review.isPending}
+                  onClick={() => setRejecting(trip)}
+                >
+                  Recusar
+                </Button>
+              </>
+            )}
+            {admin && trip.publicationStatus !== "PUBLISHED" && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={review.isPending}
+                onClick={() => run(() => publishTripAction({ id: trip.id }))}
+              >
+                Publicar
+              </Button>
+            )}
+            {admin && trip.publicationStatus === "PUBLISHED" && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={review.isPending}
+                onClick={() => run(() => unpublishTripAction({ id: trip.id }))}
+              >
+                Despublicar
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setViewing(trip)}
+            >
+              Visualizar
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setEditing(undefined);
+                setDuplicating(trip);
+                setFormOpen(true);
+              }}
+            >
+              Duplicar
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setEditing(trip);
+                setFormOpen(true);
+              }}
+            >
+              Editar
+            </Button>
+          </div>
+        );
+      },
     }),
   ]);
 
   return (
     <>
       <div className="space-y-4">
-        <div className="flex justify-end">
-          <Button
-            type="button"
-            onClick={() => {
-              setEditing(undefined);
-              setDuplicating(undefined);
-              setFormOpen(true);
-            }}
-          >
-            Novo passeio
-          </Button>
-        </div>
+        {!reviewOnly && (
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              onClick={() => {
+                setEditing(undefined);
+                setDuplicating(undefined);
+                setFormOpen(true);
+              }}
+            >
+              Novo passeio
+            </Button>
+          </div>
+        )}
         <SearchInput
           value={controls.search}
           onChange={controls.setSearch}
@@ -240,7 +353,11 @@ export function TripContainer({ role }: { role: Role }) {
         ) : trips.data && trips.data.items.length === 0 ? (
           <EmptyState
             title="Nenhum passeio encontrado"
-            description="Cadastre um passeio ou ajuste a pesquisa."
+            description={
+              reviewOnly
+                ? "Nenhum passeio aguardando revisão."
+                : "Cadastre um passeio ou ajuste a pesquisa."
+            }
           />
         ) : trips.data ? (
           <DataTable
@@ -320,6 +437,54 @@ export function TripContainer({ role }: { role: Role }) {
       </CrudFormDialog>
 
       <CrudFormDialog
+        open={rejecting !== undefined}
+        onOpenChange={(open) => {
+          if (!open && !review.isPending) {
+            setRejecting(undefined);
+            setReason("");
+          }
+        }}
+        title="Recusar passeio"
+        description="O organizador verá este motivo e poderá corrigir e reenviar."
+      >
+        <div className="space-y-4">
+          <Textarea
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            maxLength={500}
+            placeholder={DEFAULT_REJECTION_REASON}
+            aria-label="Motivo da recusa"
+          />
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={review.isPending}
+              onClick={() => {
+                setRejecting(undefined);
+                setReason("");
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              disabled={review.isPending}
+              onClick={() => {
+                if (rejecting) {
+                  review.mutate(() =>
+                    rejectTripAction({ id: rejecting.id, reason }),
+                  );
+                }
+              }}
+            >
+              Recusar
+            </Button>
+          </div>
+        </div>
+      </CrudFormDialog>
+
+      <CrudFormDialog
         open={viewing !== undefined}
         onOpenChange={(open) => {
           if (!open) setViewing(undefined);
@@ -332,6 +497,8 @@ export function TripContainer({ role }: { role: Role }) {
               ["Roteiro", viewing.itinerary.title],
               ["Organização", viewing.itinerary.organizer.name],
               ["Situação", publicationLabels[viewing.publicationStatus]],
+              ["Revisão", reviewLabels[viewing.reviewStatus]],
+              ["Motivo da recusa", viewing.rejectionReason ?? "—"],
               ["Início", formatDate(viewing.startDate)],
               ["Fim", formatDate(viewing.endDate)],
               ["Saída", viewing.departureAt?.replace("T", " ") ?? "—"],

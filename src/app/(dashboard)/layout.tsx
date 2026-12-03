@@ -1,4 +1,5 @@
 import { Sidebar } from "@/components/layout/sidebar";
+import { ReviewBell } from "@/features/trip/review-bell";
 import { getAuthenticatedUser } from "@/lib/auth/get-authenticated-user";
 
 interface DashboardLayoutProps {
@@ -21,6 +22,7 @@ export default async function DashboardLayout({
 
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
+          <ReviewBell role={user.role} />
         </header>
 
         <main className="flex-1 p-6">{children}</main>

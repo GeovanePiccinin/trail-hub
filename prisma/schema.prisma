@@ -188,6 +188,7 @@ model Trip {
   reviewStatus          ReviewStatus       @default(NOT_SUBMITTED)
   reviewedById          String?
   reviewedAt            DateTime?          @db.Timestamptz(3)
+  rejectionReason       String?
   remainingSpots        Int?
   availabilityUpdatedAt DateTime?          @db.Timestamptz(3)
   createdAt             DateTime           @default(now()) @db.Timestamptz(3)

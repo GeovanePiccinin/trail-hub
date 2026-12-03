@@ -2,6 +2,7 @@ import { z } from "zod";
 import type {
   AvailabilityStatus,
   PublicationStatus,
+  ReviewStatus,
   TripFormat,
   TripStopType,
 } from "@/generated/prisma/enums";
@@ -15,10 +16,16 @@ export const tripListQuerySchema = z
       .enum(["startDate", "createdAt", "updatedAt"])
       .default("startDate"),
     sortDirection: z.enum(["asc", "desc"]).default("desc"),
+    reviewStatus: z
+      .enum(["NOT_SUBMITTED", "PENDING", "APPROVED", "REJECTED"])
+      .optional(),
   })
   .strict();
 
 export type TripListQuery = z.output<typeof tripListQuerySchema>;
+
+export const DEFAULT_REJECTION_REASON =
+  "Revise as informações do passeio e envie novamente para revisão.";
 
 export interface TripStopItem {
   type: TripStopType;
@@ -53,6 +60,8 @@ export interface TripItem {
   availabilityStatus: AvailabilityStatus;
   remainingSpots: number | null;
   publicationStatus: PublicationStatus;
+  reviewStatus: ReviewStatus;
+  rejectionReason: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

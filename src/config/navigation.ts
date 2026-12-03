@@ -3,6 +3,7 @@ import type { Role } from "@/generated/prisma/enums";
 import {
   Boxes,
   CalendarDays,
+  ClipboardCheck,
   Compass,
   LayoutDashboard,
   Map,
@@ -56,6 +57,12 @@ export const navigationItems: NavigationItem[] = [
     label: "Passeios",
     href: "/trips",
     icon: CalendarDays,
+  },
+  {
+    label: "Revisões",
+    href: "/reviews",
+    icon: ClipboardCheck,
+    roles: adminOnly,
   },
 ];
 

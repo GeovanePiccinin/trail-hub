@@ -53,6 +53,8 @@ const select = {
   availabilityStatus: true,
   remainingSpots: true,
   publicationStatus: true,
+  reviewStatus: true,
+  rejectionReason: true,
   createdAt: true,
   updatedAt: true,
   itinerary: {
@@ -150,6 +152,7 @@ export async function listTrips(
   return prisma.$transaction(async (tx) => {
     const scope = await shareActorScope(tx, actor);
     const where: Prisma.TripWhereInput = {
+      ...(query.reviewStatus ? { reviewStatus: query.reviewStatus } : {}),
       itinerary: {
         ...ownerWhere(scope),
         ...(query.search
@@ -303,11 +306,24 @@ export async function updateTrip(
     await tx.$queryRaw`SELECT "id" FROM "trips" WHERE "id" = ${id} FOR UPDATE`;
     const trip = await tx.trip.findFirst({
       where: { id, itinerary: ownerWhere(scope) },
-      select: { id: true, itineraryId: true },
+      select: { id: true, itineraryId: true, publicationStatus: true },
     });
     if (!trip) throw new DomainError("Passeio não encontrado.");
 
-    await tx.trip.update({ where: { id }, data: tripFields(data) });
+    // Editar invalida a aprovação e oculta um passeio publicado.
+    await tx.trip.update({
+      where: { id },
+      data: {
+        ...tripFields(data),
+        reviewStatus: "NOT_SUBMITTED",
+        reviewedById: null,
+        reviewedAt: null,
+        rejectionReason: null,
+        ...(trip.publicationStatus === "PUBLISHED"
+          ? { publicationStatus: "UNPUBLISHED" as const }
+          : {}),
+      },
+    });
     await replaceGuides(tx, id, trip.itineraryId, guideIds);
     await tx.tripStop.deleteMany({ where: { tripId: id } });
     if (stops.length > 0) {

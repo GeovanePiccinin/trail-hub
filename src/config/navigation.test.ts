@@ -22,6 +22,7 @@ describe("role-aware navigation", () => {
       "/itineraries",
       "/guides",
       "/trips",
+      "/reviews",
     ]);
   });
 });

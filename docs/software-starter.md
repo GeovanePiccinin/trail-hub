@@ -98,6 +98,13 @@ e-mail e Cadastur internos; é possível cadastrar um guia dentro do passeio) e 
 botão "Duplicar", que abre o cadastro pré-preenchido sem datas, horários,
 vagas e status.
 
+Revisão e publicação: o organizador envia o passeio para revisão (exige data de
+início); o ADMIN aprova, recusa (com motivo; há mensagem padrão), publica e
+despublica, e pode publicar sem revisão prévia. Qualquer edição volta o passeio
+para `NOT_SUBMITTED` e despublica se estava publicado. O sino no cabeçalho mostra
+os ADMINs os passeios a aprovar (`/reviews`) e aos organizadores os recusados,
+calculados do status atual, sem tabela de notificações.
+
 Imagens do passeio (JPEG, PNG ou WebP, até 5 MB, no máximo 10, com capa) são
 enviadas na edição por `POST /api/trips/[id]/images` e lidas por
 `GET /api/trip-images/[id]`, ambos com autorização no servidor. O tipo é

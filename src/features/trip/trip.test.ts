@@ -18,6 +18,8 @@ import {
 } from "./trip.schema";
 import * as service from "./trip.service";
 import * as imageService from "./trip-image.service";
+import * as reviewService from "./trip-review.service";
+import { DEFAULT_REJECTION_REASON } from "./trip.query";
 
 describe("trip management", () => {
   const suffix = randomUUID();
@@ -239,6 +241,74 @@ describe("trip management", () => {
     await expect(guideService.detail(organizers[0], foreign)).rejects.toThrow(
       "Guia não encontrado",
     );
+  });
+
+  it("runs the review and publication workflow", async () => {
+    const tripId = await service.create(
+      organizers[0],
+      createTripSchema.parse({ newItinerary: { title: `Review ${suffix}` } }),
+    );
+    tripIds.push(tripId);
+
+    await expect(reviewService.submit(organizers[0], tripId)).rejects.toThrow(
+      "data de início",
+    );
+    await service.update(
+      organizers[0],
+      updateTripSchema.parse({ id: tripId, startDate: "2027-01-10" }),
+    );
+    await reviewService.submit(organizers[0], tripId);
+    await expect(reviewService.submit(organizers[0], tripId)).rejects.toThrow(
+      "não pode ser enviado",
+    );
+    await expect(
+      reviewService.approve(organizers[0], tripId),
+    ).rejects.toThrow();
+    await expect(
+      reviewService.publish(organizers[0], tripId),
+    ).rejects.toThrow();
+    await expect(
+      reviewService.reject(organizers[1], tripId, "x"),
+    ).rejects.toThrow();
+
+    await reviewService.reject(admin, tripId, "");
+    await expect(service.detail(organizers[0], tripId)).resolves.toMatchObject({
+      reviewStatus: "REJECTED",
+      rejectionReason: DEFAULT_REJECTION_REASON,
+    });
+    await expect(reviewService.attentionCount(organizers[0])).resolves.toBe(1);
+
+    await service.update(
+      organizers[0],
+      updateTripSchema.parse({ id: tripId, startDate: "2027-01-11" }),
+    );
+    await expect(service.detail(organizers[0], tripId)).resolves.toMatchObject({
+      reviewStatus: "NOT_SUBMITTED",
+      rejectionReason: null,
+    });
+
+    await reviewService.submit(organizers[0], tripId);
+    await reviewService.approve(admin, tripId);
+    await reviewService.publish(admin, tripId);
+    await expect(service.detail(organizers[0], tripId)).resolves.toMatchObject({
+      reviewStatus: "APPROVED",
+      publicationStatus: "PUBLISHED",
+    });
+
+    await service.update(
+      organizers[0],
+      updateTripSchema.parse({ id: tripId, startDate: "2027-01-12" }),
+    );
+    await expect(service.detail(organizers[0], tripId)).resolves.toMatchObject({
+      reviewStatus: "NOT_SUBMITTED",
+      publicationStatus: "UNPUBLISHED",
+    });
+
+    await reviewService.publish(admin, tripId);
+    await reviewService.unpublish(admin, tripId);
+    await expect(service.detail(admin, tripId)).resolves.toMatchObject({
+      publicationStatus: "UNPUBLISHED",
+    });
   });
 
   it("stores trip images with validation, cover handling and scoping", async () => {
