@@ -18,7 +18,7 @@ interface TextFormFieldProps<TFieldValues extends FieldValues> {
   label: string;
   hint?: string;
   placeholder?: string;
-  type?: "text" | "email" | "password" | "number";
+  type?: "text" | "email" | "password" | "number" | "datetime-local";
   disabled?: boolean;
 }
 

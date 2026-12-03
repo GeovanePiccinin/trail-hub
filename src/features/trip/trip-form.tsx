@@ -18,6 +18,7 @@ import type {
   TripItineraryOption,
   TripSuggestions,
 } from "./trip.query";
+import { TripStopsField } from "./trip-stops-field";
 import { tripFormSchemas, type TripFormInput } from "./trip.schema";
 
 type Mode = "existing" | "new";
@@ -35,6 +36,9 @@ const difficultyOptions = [
 const tripKeys = [
   "startDate",
   "endDate",
+  "departureAt",
+  "returnAt",
+  "stops",
   "format",
   "basePrice",
   "priceDetails",
@@ -50,6 +54,10 @@ const tripHints = {
   startDate: "Data em que o passeio começa.",
   endDate: "Data em que o passeio termina. Em bate-volta, igual à de início.",
   format: "Bate-volta (no mesmo dia) ou vários dias.",
+  departureAt: "Data e hora da saída (horário de Brasília).",
+  returnAt: "Data e hora previstas para o retorno (horário de Brasília).",
+  stops:
+    "Locais de embarque, desembarque e paradas no caminho, com horário previsto.",
   basePrice: "Valor de referência por pessoa, em reais.",
   priceDetails:
     "Variações de preço, como camping, hospedagem ou desconto promocional.",
@@ -110,6 +118,14 @@ export function TripForm({
     defaultValues: {
       startDate: trip?.startDate ?? "",
       endDate: trip?.endDate ?? "",
+      departureAt: trip?.departureAt ?? "",
+      returnAt: trip?.returnAt ?? "",
+      stops:
+        trip?.stops.map((stop) => ({
+          ...stop,
+          time: stop.time ?? "",
+          notes: stop.notes ?? "",
+        })) ?? [],
       format: trip?.format ?? "",
       basePrice: trip?.basePrice?.toString() ?? "",
       priceDetails: trip?.priceDetails ?? "",
@@ -405,6 +421,32 @@ export function TripForm({
               disabled={pending}
             />
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextFormField
+              form={form}
+              name="departureAt"
+              label="Saída (data e hora)"
+              hint={tripHints.departureAt}
+              type="datetime-local"
+              disabled={pending}
+            />
+            <TextFormField
+              form={form}
+              name="returnAt"
+              label="Retorno (data e hora)"
+              hint={tripHints.returnAt}
+              type="datetime-local"
+              disabled={pending}
+            />
+          </div>
+          <TripStopsField
+            control={form.control}
+            register={form.register}
+            errors={form.formState.errors}
+            suggestions={suggestions.stops}
+            hint={tripHints.stops}
+            disabled={pending}
+          />
           <div className="space-y-2">
             <FieldHint hint={tripHints.format}>
               <Label htmlFor="trip-format">Formato</Label>

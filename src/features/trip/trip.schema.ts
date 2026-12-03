@@ -34,6 +34,45 @@ const optionalDate = z
     return date;
   });
 
+// Horário local de Brasília (UTC-3, sem horário de verão), no formato AAAA-MM-DDTHH:mm.
+const optionalDateTime = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((value, context) => {
+    if (!value) return null;
+    const date = new Date(`${value}:00-03:00`);
+    if (
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ||
+      Number.isNaN(date.getTime())
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Informe uma data e hora válidas.",
+      });
+      return z.NEVER;
+    }
+    return date;
+  });
+
+const stopSchema = z.object({
+  type: z.enum(["BOARDING", "DROPOFF", "STOP"]),
+  name: z.string().trim().min(1, "Informe o local.").max(200),
+  time: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value, context) => {
+      if (!value) return null;
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+        context.addIssue({ code: "custom", message: "Informe um horário." });
+        return z.NEVER;
+      }
+      return value;
+    }),
+  notes: optionalText(500),
+});
+
 const basePrice = z
   .union([z.string().trim(), z.number()])
   .nullish()
@@ -75,6 +114,9 @@ const remainingSpots = z
 const tripFields = {
   startDate: optionalDate,
   endDate: optionalDate,
+  departureAt: optionalDateTime,
+  returnAt: optionalDateTime,
+  stops: z.array(stopSchema).max(30).default([]),
   format: z
     .enum(["DAY_TRIP", "MULTI_DAY", ""])
     .nullish()
@@ -92,9 +134,21 @@ const tripFields = {
 };
 
 function validateDates(
-  data: { startDate: Date | null; endDate: Date | null },
+  data: {
+    startDate: Date | null;
+    endDate: Date | null;
+    departureAt: Date | null;
+    returnAt: Date | null;
+  },
   context: z.RefinementCtx,
 ): void {
+  if (data.departureAt && data.returnAt && data.returnAt < data.departureAt) {
+    context.addIssue({
+      code: "custom",
+      path: ["returnAt"],
+      message: "O retorno deve ser posterior à saída.",
+    });
+  }
   if (data.endDate && !data.startDate) {
     context.addIssue({
       code: "custom",

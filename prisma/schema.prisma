@@ -166,11 +166,33 @@ model Trip {
 
   itinerary  Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Restrict)
   reviewedBy User?     @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  stops      TripStop[]
 
   @@index([itineraryId])
   @@index([reviewedById])
   @@index([publicationStatus, occurrenceStatus, availabilityStatus, startDate])
   @@map("trips")
+}
+
+enum TripStopType {
+  BOARDING
+  DROPOFF
+  STOP
+}
+
+model TripStop {
+  id       String       @id @default(cuid())
+  tripId   String
+  type     TripStopType
+  name     String
+  time     String?
+  notes    String?
+  position Int
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_stops")
 }
 
 model ExampleItem {

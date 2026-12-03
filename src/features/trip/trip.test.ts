@@ -158,12 +158,22 @@ describe("trip management", () => {
         startDate: "2027-04-02",
         availabilityStatus: "LAST_SPOTS",
         remainingSpots: 3,
+        departureAt: "2027-04-02T06:30",
+        stops: [
+          { type: "DROPOFF", name: "Praça", time: "18:00" },
+          { type: "BOARDING", name: "Terminal JK", time: "06:00" },
+        ],
       }),
     );
     await expect(service.detail(admin, first)).resolves.toMatchObject({
       startDate: "2027-04-02",
       availabilityStatus: "LAST_SPOTS",
       remainingSpots: 3,
+      departureAt: "2027-04-02T06:30",
+      stops: [
+        { type: "DROPOFF", name: "Praça", time: "18:00", notes: null },
+        { type: "BOARDING", name: "Terminal JK", time: "06:00", notes: null },
+      ],
       itineraryId,
     });
     await expect(

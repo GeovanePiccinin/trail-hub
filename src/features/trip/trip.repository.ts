@@ -16,6 +16,7 @@ import type {
   TripListQuery,
   TripListResult,
   TripSuggestions,
+  TripStopItem,
 } from "./trip.query";
 import type {
   CreateAdminTripData,
@@ -32,6 +33,12 @@ const select = {
   itineraryId: true,
   startDate: true,
   endDate: true,
+  departureAt: true,
+  returnAt: true,
+  stops: {
+    orderBy: { position: "asc" },
+    select: { type: true, name: true, time: true, notes: true },
+  },
   format: true,
   basePrice: true,
   priceDetails: true,
@@ -60,20 +67,32 @@ function toDay(date: Date | null): string | null {
   return date ? date.toISOString().slice(0, 10) : null;
 }
 
+const BRASILIA_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+function toLocalDateTime(date: Date | null): string | null {
+  return date
+    ? new Date(date.getTime() - BRASILIA_OFFSET_MS).toISOString().slice(0, 16)
+    : null;
+}
+
 function toItem(record: TripRecord): TripItem {
   return {
     ...record,
     startDate: toDay(record.startDate),
     endDate: toDay(record.endDate),
+    departureAt: toLocalDateTime(record.departureAt),
+    returnAt: toLocalDateTime(record.returnAt),
     basePrice:
       record.basePrice === null ? null : Number(record.basePrice.toString()),
   };
 }
 
-function tripFields(data: Omit<UpdateTripData, "id">) {
+function tripFields(data: Omit<UpdateTripData, "id" | "stops">) {
   return {
     startDate: data.startDate,
     endDate: data.endDate,
+    departureAt: data.departureAt,
+    returnAt: data.returnAt,
     format: data.format,
     basePrice: data.basePrice,
     priceDetails: data.priceDetails,
@@ -84,6 +103,15 @@ function tripFields(data: Omit<UpdateTripData, "id">) {
     availabilityStatus: data.availabilityStatus,
     remainingSpots: data.remainingSpots,
   };
+}
+
+function stopRows(tripId: string, stops: TripStopItem[]) {
+  return stops.map((stop, position) => ({
+    id: randomUUID(),
+    tripId,
+    position,
+    ...stop,
+  }));
 }
 
 export async function listTrips(
@@ -161,12 +189,14 @@ export async function listUsedItems(actor: Actor): Promise<TripSuggestions> {
         includedItems: true,
         excludedItems: true,
         paymentConditions: true,
+        stops: { select: { name: true } },
       },
     });
     return {
       includedItems: records.flatMap((record) => record.includedItems),
       excludedItems: records.flatMap((record) => record.excludedItems),
       paymentConditions: records.flatMap((record) => record.paymentConditions),
+      stops: records.flatMap((record) => record.stops.map((s) => s.name)),
     };
   });
 }
@@ -175,7 +205,7 @@ export async function createTrip(
   actor: Actor,
   data: CreateTripData | CreateAdminTripData,
 ): Promise<string> {
-  const { itineraryId, newItinerary, ...fields } = data;
+  const { itineraryId, newItinerary, stops, ...fields } = data;
 
   return prisma.$transaction(async (tx) => {
     const scope = await lockActorScope(tx, actor);
@@ -218,6 +248,9 @@ export async function createTrip(
         skipDuplicates: true,
       });
       if (inserted.count === 1) {
+        if (stops.length > 0) {
+          await tx.tripStop.createMany({ data: stopRows(id, stops) });
+        }
         await writeAuditLog(
           { actorId: actor.id, action: "create", entity: "Trip", entityId: id },
           tx,
@@ -233,7 +266,7 @@ export async function updateTrip(
   actor: Actor,
   input: UpdateTripData,
 ): Promise<void> {
-  const { id, ...data } = input;
+  const { id, stops, ...data } = input;
 
   await prisma.$transaction(async (tx) => {
     const scope = await lockActorScope(tx, actor);
@@ -245,6 +278,10 @@ export async function updateTrip(
     if (!trip) throw new DomainError("Passeio não encontrado.");
 
     await tx.trip.update({ where: { id }, data: tripFields(data) });
+    await tx.tripStop.deleteMany({ where: { tripId: id } });
+    if (stops.length > 0) {
+      await tx.tripStop.createMany({ data: stopRows(id, stops) });
+    }
     await writeAuditLog(
       { actorId: actor.id, action: "update", entity: "Trip", entityId: id },
       tx,

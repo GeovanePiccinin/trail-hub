@@ -3,6 +3,7 @@ import type {
   AvailabilityStatus,
   PublicationStatus,
   TripFormat,
+  TripStopType,
 } from "@/generated/prisma/enums";
 
 export const tripListQuerySchema = z
@@ -19,6 +20,13 @@ export const tripListQuerySchema = z
 
 export type TripListQuery = z.output<typeof tripListQuerySchema>;
 
+export interface TripStopItem {
+  type: TripStopType;
+  name: string;
+  time: string | null;
+  notes: string | null;
+}
+
 export interface TripItem {
   id: string;
   slug: string;
@@ -31,6 +39,9 @@ export interface TripItem {
   };
   startDate: string | null;
   endDate: string | null;
+  departureAt: string | null;
+  returnAt: string | null;
+  stops: TripStopItem[];
   format: TripFormat | null;
   basePrice: number | null;
   priceDetails: string | null;
@@ -63,4 +74,5 @@ export interface TripSuggestions {
   includedItems: string[];
   excludedItems: string[];
   paymentConditions: string[];
+  stops: string[];
 }

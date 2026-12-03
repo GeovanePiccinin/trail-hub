@@ -28,6 +28,7 @@ import {
 } from "./trip.actions";
 import type { TripItem, TripListQuery } from "./trip.query";
 import { TripForm, type TripSubmission } from "./trip-form";
+import { stopTypeLabels } from "./trip-stops-field";
 
 type SortField = TripListQuery["sortBy"];
 
@@ -260,6 +261,7 @@ export function TripContainer({ role }: { role: Role }) {
                 includedItems: [],
                 excludedItems: [],
                 paymentConditions: [],
+                stops: [],
               }
             }
             pending={save.isPending}
@@ -287,6 +289,17 @@ export function TripContainer({ role }: { role: Role }) {
               ["Situação", publicationLabels[viewing.publicationStatus]],
               ["Início", formatDate(viewing.startDate)],
               ["Fim", formatDate(viewing.endDate)],
+              ["Saída", viewing.departureAt?.replace("T", " ") ?? "—"],
+              ["Retorno", viewing.returnAt?.replace("T", " ") ?? "—"],
+              [
+                "Embarque, desembarque e paradas",
+                viewing.stops
+                  .map(
+                    (stop) =>
+                      `${stopTypeLabels[stop.type]}: ${stop.name}${stop.time ? ` às ${stop.time}` : ""}${stop.notes ? ` (${stop.notes})` : ""}`,
+                  )
+                  .join("\n") || "—",
+              ],
               ["Formato", viewing.format ? formatLabels[viewing.format] : "—"],
               ["Preço base", formatPrice(viewing.basePrice)],
               ["Detalhes de preço", viewing.priceDetails ?? "—"],
