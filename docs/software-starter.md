@@ -111,9 +111,17 @@ enviadas na edição por `POST /api/trips/[id]/images` e lidas por
 detectado pelo conteúdo. O armazenamento fica atrás de `src/lib/storage`: em
 desenvolvimento usa a pasta `.storage/` (ignorada pelo git; altere com
 `STORAGE_LOCAL_DIR`); `STORAGE_DRIVER` seleciona o provedor, e um driver de
-nuvem deve ser adicionado em `getStorage()`. As imagens ainda são visíveis
-apenas a usuários autenticados com acesso ao passeio; a exibição pública virá
-com o catálogo.
+nuvem deve ser adicionado em `getStorage()`. No painel as imagens são visíveis
+apenas a usuários autenticados com acesso ao passeio.
+
+Catálogo público (`src/features/catalog/`, sem login, responsivo e mobile-first):
+`/` (lista com cards e filtros na URL), `/passeios/[slug]` (detalhe com botão de
+WhatsApp do organizador) e `/organizadores/[slug]`. Só aparecem passeios
+publicados, ativos, aprovados, agendados, com saída futura e de organizador
+ativo; esgotados aparecem com selo e podem ser ocultados no filtro. Imagens
+públicas saem de `GET /api/public/trip-images/[id]`, apenas de passeios
+elegíveis. Dados internos (fonte, e-mail e Cadastur de guias) nunca são
+expostos; a regra fica em `eligibleWhere()` no repository.
 
 ## Autenticação e autorização
 
