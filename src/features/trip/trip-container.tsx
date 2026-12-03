@@ -18,7 +18,10 @@ import { SearchInput } from "@/components/search-input/search-input";
 import { Button } from "@/components/ui/button";
 import { useListControls } from "@/hooks/use-list-controls";
 import { getItineraryOrganizerOptions } from "@/features/itinerary/itinerary.actions";
-import { getGuideOptions } from "@/features/guide/guide.actions";
+import {
+  createGuideAction,
+  getGuideOptions,
+} from "@/features/guide/guide.actions";
 import type { ItineraryOrganizerOption } from "@/features/itinerary/itinerary.query";
 import {
   createTripAction,
@@ -272,6 +275,11 @@ export function TripContainer({ role }: { role: Role }) {
               }
             }
             guideOptions={guideOptions.data ?? []}
+            onCreateGuide={async (guide) => {
+              const id = await createGuideAction(guide);
+              await guideOptions.refetch();
+              return id;
+            }}
             pending={save.isPending}
             onSubmit={(data) => save.mutate(data)}
             onCancel={() => {

@@ -19,7 +19,7 @@ import type {
   TripSuggestions,
 } from "./trip.query";
 import { TripStopsField } from "./trip-stops-field";
-import { GuidePicker } from "./guide-picker";
+import { GuidePicker, type NewGuideInput } from "./guide-picker";
 import type { GuideOption } from "@/features/guide/guide.query";
 import { tripFormSchemas, type TripFormInput } from "./trip.schema";
 
@@ -91,6 +91,7 @@ export function TripForm({
   organizers,
   suggestions,
   guideOptions,
+  onCreateGuide,
   pending,
   onSubmit,
   onCancel,
@@ -104,6 +105,9 @@ export function TripForm({
   organizers: ItineraryOrganizerOption[];
   suggestions: TripSuggestions;
   guideOptions: GuideOption[];
+  onCreateGuide: (
+    guide: NewGuideInput & { organizerId?: string },
+  ) => Promise<string>;
   pending: boolean;
   onSubmit: (data: TripSubmission) => void;
   onCancel: () => void;
@@ -486,6 +490,15 @@ export function TripForm({
                 guides={availableGuides}
                 value={Array.isArray(field.value) ? field.value : []}
                 onChange={field.onChange}
+                onCreate={(guide) =>
+                  onCreateGuide({
+                    ...guide,
+                    ...(role === "ADMIN"
+                      ? { organizerId: guideOrganizerId }
+                      : {}),
+                  })
+                }
+                canCreate={role !== "ADMIN" || Boolean(guideOrganizerId)}
                 hint={tripHints.guides}
                 emptyMessage={
                   role === "ADMIN" && !guideOrganizerId
