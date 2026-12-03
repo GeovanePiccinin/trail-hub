@@ -7,6 +7,7 @@ describe("role-aware navigation", () => {
       (item) => item.href,
     );
     expect(organizerLinks).toContain("/itineraries");
+    expect(organizerLinks).toContain("/trips");
     expect(organizerLinks).not.toContain("/organizers");
     expect(organizerLinks).not.toContain("/organizer-accounts");
     expect(organizerLinks).not.toContain("/example-items");
@@ -19,6 +20,7 @@ describe("role-aware navigation", () => {
       "/organizers",
       "/organizer-accounts",
       "/itineraries",
+      "/trips",
     ]);
   });
 });

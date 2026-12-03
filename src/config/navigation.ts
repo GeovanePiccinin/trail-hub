@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { Role } from "@/generated/prisma/enums";
-import { Boxes, LayoutDashboard, Map, Users } from "lucide-react";
+import { Boxes, CalendarDays, LayoutDashboard, Map, Users } from "lucide-react";
 
 export interface NavigationItem {
   label: string;
@@ -39,6 +39,11 @@ export const navigationItems: NavigationItem[] = [
     label: "Roteiros",
     href: "/itineraries",
     icon: Map,
+  },
+  {
+    label: "Passeios",
+    href: "/trips",
+    icon: CalendarDays,
   },
 ];
 

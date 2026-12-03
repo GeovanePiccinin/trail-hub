@@ -1,0 +1,231 @@
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
+import type { Role } from "@/generated/prisma/enums";
+import { writeAuditLog } from "@/lib/audit/audit-log";
+import { prisma } from "@/lib/db/prisma";
+import { DomainError } from "@/lib/errors/domain-error";
+import {
+  createItineraryInTransaction,
+  lockActorScope,
+  ownerWhere,
+  shareActorScope,
+} from "@/features/itinerary/itinerary.repository";
+import type {
+  TripItem,
+  TripItineraryOption,
+  TripListQuery,
+  TripListResult,
+} from "./trip.query";
+import type {
+  CreateAdminTripData,
+  CreateTripData,
+  UpdateTripData,
+} from "./trip.schema";
+import { createTripSlugBase } from "./trip.slug";
+
+type Actor = { id: string; role: Role };
+
+const select = {
+  id: true,
+  slug: true,
+  itineraryId: true,
+  startDate: true,
+  endDate: true,
+  format: true,
+  basePrice: true,
+  priceDetails: true,
+  paymentConditions: true,
+  includedItems: true,
+  excludedItems: true,
+  logisticsDetails: true,
+  availabilityStatus: true,
+  remainingSpots: true,
+  publicationStatus: true,
+  createdAt: true,
+  updatedAt: true,
+  itinerary: {
+    select: {
+      id: true,
+      title: true,
+      organizerId: true,
+      organizer: { select: { id: true, name: true } },
+    },
+  },
+} satisfies Prisma.TripSelect;
+
+type TripRecord = Prisma.TripGetPayload<{ select: typeof select }>;
+
+function toDay(date: Date | null): string | null {
+  return date ? date.toISOString().slice(0, 10) : null;
+}
+
+function toItem(record: TripRecord): TripItem {
+  return {
+    ...record,
+    startDate: toDay(record.startDate),
+    endDate: toDay(record.endDate),
+    basePrice:
+      record.basePrice === null ? null : Number(record.basePrice.toString()),
+  };
+}
+
+function tripFields(data: Omit<UpdateTripData, "id">) {
+  return {
+    startDate: data.startDate,
+    endDate: data.endDate,
+    format: data.format,
+    basePrice: data.basePrice,
+    priceDetails: data.priceDetails,
+    paymentConditions: data.paymentConditions,
+    includedItems: data.includedItems,
+    excludedItems: data.excludedItems,
+    logisticsDetails: data.logisticsDetails,
+    availabilityStatus: data.availabilityStatus,
+    remainingSpots: data.remainingSpots,
+  };
+}
+
+export async function listTrips(
+  actor: Actor,
+  query: TripListQuery,
+): Promise<TripListResult> {
+  return prisma.$transaction(async (tx) => {
+    const scope = await shareActorScope(tx, actor);
+    const where: Prisma.TripWhereInput = {
+      itinerary: {
+        ...ownerWhere(scope),
+        ...(query.search
+          ? { title: { contains: query.search, mode: "insensitive" } }
+          : {}),
+      },
+    };
+    const [records, total] = await Promise.all([
+      tx.trip.findMany({
+        where,
+        orderBy: { [query.sortBy]: query.sortDirection },
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        select,
+      }),
+      tx.trip.count({ where }),
+    ]);
+
+    return {
+      items: records.map(toItem),
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
+      pageCount: Math.ceil(total / query.pageSize),
+    };
+  });
+}
+
+export async function getTrip(actor: Actor, id: string): Promise<TripItem> {
+  return prisma.$transaction(async (tx) => {
+    const scope = await shareActorScope(tx, actor);
+    const record = await tx.trip.findFirst({
+      where: { id, itinerary: ownerWhere(scope) },
+      select,
+    });
+    if (!record) throw new DomainError("Passeio não encontrado.");
+    return toItem(record);
+  });
+}
+
+export async function listItineraryOptions(
+  actor: Actor,
+): Promise<TripItineraryOption[]> {
+  return prisma.$transaction(async (tx) => {
+    const scope = await shareActorScope(tx, actor);
+    return tx.itinerary.findMany({
+      where: ownerWhere(scope),
+      orderBy: { title: "asc" },
+      select: {
+        id: true,
+        title: true,
+        organizer: { select: { id: true, name: true } },
+      },
+    });
+  });
+}
+
+export async function createTrip(
+  actor: Actor,
+  data: CreateTripData | CreateAdminTripData,
+): Promise<string> {
+  const { itineraryId, newItinerary, ...fields } = data;
+
+  return prisma.$transaction(async (tx) => {
+    const scope = await lockActorScope(tx, actor);
+
+    let resolvedItineraryId: string;
+    let title: string;
+    if (newItinerary) {
+      resolvedItineraryId = await createItineraryInTransaction(
+        tx,
+        actor,
+        scope,
+        newItinerary,
+      );
+      title = newItinerary.title;
+    } else {
+      if (!itineraryId) throw new DomainError("Selecione um roteiro.");
+      await tx.$queryRaw`SELECT "id" FROM "itineraries" WHERE "id" = ${itineraryId} FOR SHARE`;
+      const itinerary = await tx.itinerary.findFirst({
+        where: { id: itineraryId, ...ownerWhere(scope) },
+        select: { id: true, title: true },
+      });
+      if (!itinerary) throw new DomainError("Roteiro não encontrado.");
+      resolvedItineraryId = itinerary.id;
+      title = itinerary.title;
+    }
+
+    const baseSlug = createTripSlugBase(title, fields.startDate);
+    for (let attempt = 1; attempt <= 100; attempt++) {
+      const slug = attempt === 1 ? baseSlug : `${baseSlug}-${attempt}`;
+      const id = randomUUID();
+      const inserted = await tx.trip.createMany({
+        data: [
+          {
+            id,
+            slug,
+            itineraryId: resolvedItineraryId,
+            ...tripFields(fields),
+          },
+        ],
+        skipDuplicates: true,
+      });
+      if (inserted.count === 1) {
+        await writeAuditLog(
+          { actorId: actor.id, action: "create", entity: "Trip", entityId: id },
+          tx,
+        );
+        return id;
+      }
+    }
+    throw new DomainError("Não foi possível gerar um identificador único.");
+  });
+}
+
+export async function updateTrip(
+  actor: Actor,
+  input: UpdateTripData,
+): Promise<void> {
+  const { id, ...data } = input;
+
+  await prisma.$transaction(async (tx) => {
+    const scope = await lockActorScope(tx, actor);
+    await tx.$queryRaw`SELECT "id" FROM "trips" WHERE "id" = ${id} FOR UPDATE`;
+    const trip = await tx.trip.findFirst({
+      where: { id, itinerary: ownerWhere(scope) },
+      select: { id: true },
+    });
+    if (!trip) throw new DomainError("Passeio não encontrado.");
+
+    await tx.trip.update({ where: { id }, data: tripFields(data) });
+    await writeAuditLog(
+      { actorId: actor.id, action: "update", entity: "Trip", entityId: id },
+      tx,
+    );
+  });
+}

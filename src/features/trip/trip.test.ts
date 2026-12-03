@@ -1,0 +1,195 @@
+/**
+ * @vitest-environment node
+ */
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { prisma } from "@/lib/db/prisma";
+import * as itineraryService from "@/features/itinerary/itinerary.service";
+import { createAdminItinerarySchema } from "@/features/itinerary/itinerary.schema";
+import {
+  createAdminTripSchema,
+  createTripSchema,
+  updateTripSchema,
+} from "./trip.schema";
+import * as service from "./trip.service";
+
+describe("trip management", () => {
+  const suffix = randomUUID();
+  const adminId = randomUUID();
+  const organizerIds = [randomUUID(), randomUUID()];
+  const userIds = [randomUUID(), randomUUID()];
+  const tripIds: string[] = [];
+  const admin = { id: adminId, role: "ADMIN" as const };
+  const organizers = userIds.map((id) => ({ id, role: "ORGANIZER" as const }));
+
+  beforeAll(async () => {
+    await prisma.user.create({
+      data: {
+        id: adminId,
+        name: "Synthetic admin",
+        email: `${adminId}@example.test`,
+        role: "ADMIN",
+      },
+    });
+    await prisma.organizer.createMany({
+      data: organizerIds.map((id, index) => ({
+        id,
+        name: `Synthetic organizer ${index}`,
+        slug: `synthetic-trip-organizer-${suffix}-${index}`,
+        isActive: true,
+        websiteUrl: "https://example.test",
+      })),
+    });
+    await prisma.user.createMany({
+      data: userIds.map((id, index) => ({
+        id,
+        name: "Synthetic organizer user",
+        email: `${id}@example.test`,
+        role: "ORGANIZER",
+        organizerId: organizerIds[index],
+      })),
+    });
+  });
+
+  afterAll(async () => {
+    const itineraries = await prisma.itinerary.findMany({
+      where: { organizerId: { in: organizerIds } },
+      select: { id: true },
+    });
+    const itineraryIds = itineraries.map((item) => item.id);
+    await prisma.auditLog.deleteMany({
+      where: {
+        OR: [
+          { entity: "Trip", entityId: { in: tripIds } },
+          { entity: "Itinerary", entityId: { in: itineraryIds } },
+        ],
+      },
+    });
+    await prisma.trip.deleteMany({
+      where: { itineraryId: { in: itineraryIds } },
+    });
+    await prisma.itinerary.deleteMany({ where: { id: { in: itineraryIds } } });
+    await prisma.user.deleteMany({
+      where: { id: { in: [adminId, ...userIds] } },
+    });
+    await prisma.organizer.deleteMany({ where: { id: { in: organizerIds } } });
+  });
+
+  const query = {
+    search: "",
+    page: 1,
+    pageSize: 50,
+    sortBy: "createdAt" as const,
+    sortDirection: "asc" as const,
+  };
+
+  it("creates a trip with a new itinerary and scopes access by organization", async () => {
+    const tripId = await service.create(
+      organizers[0],
+      createTripSchema.parse({
+        startDate: "2027-03-10",
+        basePrice: "250",
+        newItinerary: { title: `Inline ${suffix}`, difficulty: "MODERATE" },
+      }),
+    );
+    tripIds.push(tripId);
+
+    const trip = await service.detail(organizers[0], tripId);
+    expect(trip).toMatchObject({
+      publicationStatus: "DRAFT",
+      startDate: "2027-03-10",
+      basePrice: 250,
+      itinerary: { title: `Inline ${suffix}`, organizerId: organizerIds[0] },
+    });
+    await expect(
+      itineraryService.detail(organizers[0], trip.itineraryId),
+    ).resolves.toMatchObject({ title: `Inline ${suffix}` });
+
+    await expect(service.detail(organizers[1], tripId)).rejects.toThrow(
+      "Passeio não encontrado",
+    );
+    await expect(
+      service.update(organizers[1], updateTripSchema.parse({ id: tripId })),
+    ).rejects.toThrow("Passeio não encontrado");
+    await expect(
+      service.create(
+        organizers[1],
+        createTripSchema.parse({ itineraryId: trip.itineraryId }),
+      ),
+    ).rejects.toThrow("Roteiro não encontrado");
+
+    const own = await service.list(organizers[1], query);
+    expect(own.items.map((item) => item.id)).not.toContain(tripId);
+    const all = await service.list(admin, { ...query, search: suffix });
+    expect(all.items.map((item) => item.id)).toEqual([tripId]);
+    await expect(
+      service.itineraryOptions(organizers[1]),
+    ).resolves.not.toContainEqual(
+      expect.objectContaining({ id: trip.itineraryId }),
+    );
+  });
+
+  it("reuses an itinerary, generates unique slugs and updates the trip", async () => {
+    const itineraryId = await itineraryService.create(
+      admin,
+      createAdminItinerarySchema.parse({
+        title: `Existing ${suffix}`,
+        organizerId: organizerIds[1],
+      }),
+    );
+    const input = createTripSchema.parse({
+      itineraryId,
+      startDate: "2027-04-01",
+    });
+    const first = await service.create(organizers[1], input);
+    const second = await service.create(organizers[1], input);
+    tripIds.push(first, second);
+
+    const [a, b] = await Promise.all([
+      service.detail(organizers[1], first),
+      service.detail(organizers[1], second),
+    ]);
+    expect(a.slug).not.toBe(b.slug);
+
+    await service.update(
+      admin,
+      updateTripSchema.parse({
+        id: first,
+        startDate: "2027-04-02",
+        availabilityStatus: "LAST_SPOTS",
+        remainingSpots: 3,
+      }),
+    );
+    await expect(service.detail(admin, first)).resolves.toMatchObject({
+      startDate: "2027-04-02",
+      availabilityStatus: "LAST_SPOTS",
+      remainingSpots: 3,
+      itineraryId,
+    });
+    await expect(
+      itineraryService.update(organizers[1], {
+        id: itineraryId,
+        ...createTripItineraryData(),
+      }),
+    ).rejects.toThrow("Crie outro roteiro");
+
+    expect(
+      createAdminTripSchema.safeParse({ newItinerary: { title: "No owner" } })
+        .success,
+    ).toBe(false);
+  });
+});
+
+function createTripItineraryData() {
+  return {
+    title: "Changed",
+    description: null,
+    mainDestination: null,
+    additionalDestinations: [],
+    activityType: null,
+    difficulty: "UNCLASSIFIED" as const,
+    difficultyOriginal: null,
+    distanceKm: null,
+    elevationGainM: null,
+  };
+}

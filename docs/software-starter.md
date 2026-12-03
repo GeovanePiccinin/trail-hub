@@ -33,6 +33,7 @@ src/
     example-item/      Schema, Server Actions, repository, UI e testes do CRUD
     organizer/         Schema, Actions, Service, Repository, UI e testes da F01
     itinerary/         Schema, Actions, Service, Repository, UI e testes de roteiros
+    trip/              Schema, Actions, Service, Repository, UI e testes de passeios
   generated/prisma/    Prisma Client gerado; não editar manualmente
   hooks/               Hooks compartilhados, como controles de listagem
   lib/
@@ -78,6 +79,12 @@ ORGANIZER apenas os roteiros da organização vinculada à conta. A propriedade 
 derivada e verificada no servidor; a interface não permite transferir roteiros.
 Não há exclusão física. Um roteiro com passeios associados não pode ser editado;
 cadastre outro para preservar o histórico.
+
+`trip` cadastra e edita passeios sempre em rascunho; a propriedade deriva do
+roteiro (`Trip.itinerary.organizerId`) e é verificada no servidor. No cadastro,
+o passeio usa um roteiro existente ou cria um novo na mesma transação. O roteiro
+de um passeio não pode ser trocado, e submissão, aprovação e publicação ficam
+para fatias seguintes.
 
 ## Autenticação e autorização
 
