@@ -48,6 +48,10 @@ export async function suggestions(actor: Actor): Promise<TripSuggestions> {
       ...catalog.excludedItems,
       ...used.excludedItems,
     ]),
+    paymentConditions: normalizeTags([
+      ...catalog.paymentConditions,
+      ...used.paymentConditions,
+    ]),
   };
 }
 

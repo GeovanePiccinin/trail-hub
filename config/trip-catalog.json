@@ -16,6 +16,13 @@
     "Juros do cartão de crédito",
     "Despesas pessoais"
   ],
+  "paymentConditions": [
+    "PIX",
+    "Cartão de crédito em até 12x (juros da operadora)",
+    "Boleto",
+    "Parcelamento via PIX",
+    "Reserva mediante entrada"
+  ],
   "stops": [
     "Terminal JK - Belo Horizonte",
     "Minas Shopping",

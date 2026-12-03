@@ -81,7 +81,7 @@ const tripFields = {
     .transform((value) => value || null),
   basePrice,
   priceDetails: optionalText(5000),
-  paymentConditions: optionalText(5000),
+  paymentConditions: tagList(),
   includedItems: tagList(),
   excludedItems: tagList(),
   logisticsDetails: optionalText(5000),

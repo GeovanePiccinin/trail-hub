@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import type { Role } from "@/generated/prisma/enums";
 import { TagInput } from "@/components/forms/tag-input";
+import { FieldHint } from "@/components/forms/field-hint";
 import { TextFormField } from "@/components/forms/text-form-field";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
@@ -13,6 +14,7 @@ import type {
   ItineraryItem,
   ItineraryOrganizerOption,
 } from "./itinerary.query";
+import { itineraryHints } from "./itinerary.hints";
 import {
   itineraryFormSchema,
   type AdminItineraryData,
@@ -151,10 +153,13 @@ export function ItineraryForm({
           form={form}
           name="title"
           label="Título"
+          hint={itineraryHints.title}
           disabled={pending}
         />
         <div className="space-y-2">
-          <Label htmlFor="itinerary-description">Descrição</Label>
+          <FieldHint hint={itineraryHints.description}>
+            <Label htmlFor="itinerary-description">Descrição</Label>
+          </FieldHint>
           <Textarea
             id="itinerary-description"
             disabled={pending}
@@ -170,12 +175,15 @@ export function ItineraryForm({
           form={form}
           name="mainDestination"
           label="Destino principal"
+          hint={itineraryHints.mainDestination}
           disabled={pending}
         />
         <div className="space-y-2">
-          <Label htmlFor="itinerary-additional-destinations">
-            Destinos adicionais (um por linha)
-          </Label>
+          <FieldHint hint={itineraryHints.additionalDestinations}>
+            <Label htmlFor="itinerary-additional-destinations">
+              Destinos adicionais (um por linha)
+            </Label>
+          </FieldHint>
           <Textarea
             id="itinerary-additional-destinations"
             disabled={pending}
@@ -194,6 +202,7 @@ export function ItineraryForm({
             <TagInput
               id="itinerary-attractions"
               label="Atrativos"
+              hint={itineraryHints.attractions}
               value={Array.isArray(field.value) ? field.value : []}
               onChange={field.onChange}
               disabled={pending}
@@ -204,10 +213,13 @@ export function ItineraryForm({
           form={form}
           name="activityType"
           label="Modalidade"
+          hint={itineraryHints.activityType}
           disabled={pending}
         />
         <div className="space-y-2">
-          <Label htmlFor="itinerary-difficulty">Dificuldade</Label>
+          <FieldHint hint={itineraryHints.difficulty}>
+            <Label htmlFor="itinerary-difficulty">Dificuldade</Label>
+          </FieldHint>
           <select
             id="itinerary-difficulty"
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
@@ -224,7 +236,8 @@ export function ItineraryForm({
         <TextFormField
           form={form}
           name="difficultyOriginal"
-          label="Dificuldade informada na origem"
+          label="Detalhe da dificuldade (opcional)"
+          hint={itineraryHints.difficultyOriginal}
           disabled={pending}
         />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -232,6 +245,7 @@ export function ItineraryForm({
             form={form}
             name="distanceKm"
             label="Distância (km)"
+            hint={itineraryHints.distanceKm}
             type="number"
             disabled={pending}
           />
@@ -239,6 +253,7 @@ export function ItineraryForm({
             form={form}
             name="elevationGainM"
             label="Ganho de elevação (m)"
+            hint={itineraryHints.elevationGainM}
             type="number"
             disabled={pending}
           />

@@ -4,10 +4,12 @@ import { useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { normalizeTags } from "@/lib/tag-list";
+import { FieldHint } from "./field-hint";
 
 export function TagInput({
   id,
   label,
+  hint,
   value,
   onChange,
   suggestions = [],
@@ -16,6 +18,7 @@ export function TagInput({
 }: {
   id: string;
   label: string;
+  hint?: string;
   value: string[];
   onChange: (value: string[]) => void;
   suggestions?: string[];
@@ -55,10 +58,12 @@ export function TagInput({
   );
 
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
+    <div className="space-y-3 py-2">
+      <FieldHint hint={hint}>
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+      </FieldHint>
       {value.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label={label}>
           {value.map((tag) => (

@@ -256,7 +256,11 @@ export function TripContainer({ role }: { role: Role }) {
             onRetryItineraries={() => void itineraries.refetch()}
             organizers={organizers.data ?? []}
             suggestions={
-              suggestions.data ?? { includedItems: [], excludedItems: [] }
+              suggestions.data ?? {
+                includedItems: [],
+                excludedItems: [],
+                paymentConditions: [],
+              }
             }
             pending={save.isPending}
             onSubmit={(data) => save.mutate(data)}
@@ -286,7 +290,10 @@ export function TripContainer({ role }: { role: Role }) {
               ["Formato", viewing.format ? formatLabels[viewing.format] : "—"],
               ["Preço base", formatPrice(viewing.basePrice)],
               ["Detalhes de preço", viewing.priceDetails ?? "—"],
-              ["Condições de pagamento", viewing.paymentConditions ?? "—"],
+              [
+                "Condições de pagamento",
+                viewing.paymentConditions.join(", ") || "—",
+              ],
               ["Itens inclusos", viewing.includedItems.join(", ") || "—"],
               ["Itens não inclusos", viewing.excludedItems.join(", ") || "—"],
               ["Logística", viewing.logisticsDetails ?? "—"],

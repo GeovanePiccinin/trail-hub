@@ -6,6 +6,7 @@ import { normalizeTags } from "@/lib/tag-list";
 const catalogSchema = z.object({
   includedItems: z.array(z.string()).default([]),
   excludedItems: z.array(z.string()).default([]),
+  paymentConditions: z.array(z.string()).default([]),
   stops: z.array(z.string()).default([]),
 });
 
@@ -14,6 +15,7 @@ export type TripCatalog = z.output<typeof catalogSchema>;
 const emptyCatalog: TripCatalog = {
   includedItems: [],
   excludedItems: [],
+  paymentConditions: [],
   stops: [],
 };
 
@@ -32,6 +34,7 @@ export async function loadTripCatalog(): Promise<TripCatalog> {
     const catalog: TripCatalog = {
       includedItems: normalizeTags(parsed.includedItems),
       excludedItems: normalizeTags(parsed.excludedItems),
+      paymentConditions: normalizeTags(parsed.paymentConditions),
       stops: normalizeTags(parsed.stops),
     };
     cache = { mtimeMs, catalog };

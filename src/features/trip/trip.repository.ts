@@ -15,6 +15,7 @@ import type {
   TripItineraryOption,
   TripListQuery,
   TripListResult,
+  TripSuggestions,
 } from "./trip.query";
 import type {
   CreateAdminTripData,
@@ -149,21 +150,23 @@ export async function listItineraryOptions(
   });
 }
 
-export async function listUsedItems(actor: Actor): Promise<{
-  includedItems: string[];
-  excludedItems: string[];
-}> {
+export async function listUsedItems(actor: Actor): Promise<TripSuggestions> {
   return prisma.$transaction(async (tx) => {
     const scope = await shareActorScope(tx, actor);
     const records = await tx.trip.findMany({
       where: { itinerary: ownerWhere(scope) },
       orderBy: { updatedAt: "desc" },
       take: 200,
-      select: { includedItems: true, excludedItems: true },
+      select: {
+        includedItems: true,
+        excludedItems: true,
+        paymentConditions: true,
+      },
     });
     return {
       includedItems: records.flatMap((record) => record.includedItems),
       excludedItems: records.flatMap((record) => record.excludedItems),
+      paymentConditions: records.flatMap((record) => record.paymentConditions),
     };
   });
 }

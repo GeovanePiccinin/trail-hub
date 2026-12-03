@@ -10,11 +10,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { FieldHint } from "./field-hint";
 
 interface TextFormFieldProps<TFieldValues extends FieldValues> {
   form: UseFormReturn<TFieldValues>;
   name: FieldPath<TFieldValues>;
   label: string;
+  hint?: string;
   placeholder?: string;
   type?: "text" | "email" | "password" | "number";
   disabled?: boolean;
@@ -24,6 +26,7 @@ export function TextFormField<TFieldValues extends FieldValues>({
   form,
   name,
   label,
+  hint,
   placeholder,
   type = "text",
   disabled = false,
@@ -34,7 +37,9 @@ export function TextFormField<TFieldValues extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{label}</FormLabel>
+          <FieldHint hint={hint}>
+            <FormLabel>{label}</FormLabel>
+          </FieldHint>
 
           <FormControl>
             <Input
