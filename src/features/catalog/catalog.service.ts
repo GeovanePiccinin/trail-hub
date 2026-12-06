@@ -17,6 +17,8 @@ export function parseCatalogQuery(
 }
 
 export const listTrips = repository.listEligible;
+export const getFilterOptions = repository.listFilterOptions;
+export const getCalendarDays = repository.listCalendarDays;
 export const getTrip = repository.findEligibleBySlug;
 export const getOrganizer = repository.findActiveOrganizer;
 

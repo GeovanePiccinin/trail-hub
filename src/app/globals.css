@@ -7,6 +7,7 @@
 :root {
   --background: oklch(0.985 0.003 247);
   --foreground: oklch(0.208 0.042 265);
+  --heading: var(--foreground);
 
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.208 0.042 265);
@@ -57,6 +58,7 @@
 .dark {
   --background: oklch(0.145 0.025 265);
   --foreground: oklch(0.985 0.003 247);
+  --heading: var(--foreground);
 
   --card: oklch(0.18 0.025 265);
   --card-foreground: oklch(0.985 0.003 247);
@@ -102,11 +104,78 @@
   --sidebar-ring: oklch(0.623 0.214 259);
 }
 
+[data-site-palette] {
+  --background: var(--palette-background);
+  --foreground: var(--palette-foreground);
+  --card: var(--palette-surface);
+  --card-foreground: var(--palette-surface-foreground);
+  --popover: var(--palette-surface);
+  --popover-foreground: var(--palette-surface-foreground);
+  --heading: var(--palette-heading);
+  --primary: var(--palette-primary);
+  --primary-foreground: var(--palette-primary-foreground);
+  --secondary: var(--palette-secondary);
+  --secondary-foreground: var(--palette-secondary-foreground);
+  --accent: var(--palette-accent);
+  --accent-foreground: var(--palette-accent-foreground);
+  --muted: var(--palette-muted);
+  --muted-foreground: var(--palette-muted-foreground);
+  --border: var(--palette-border);
+  --input: var(--palette-border);
+  --ring: var(--palette-ring);
+  --sidebar: var(--palette-surface);
+  --sidebar-foreground: var(--palette-surface-foreground);
+  --sidebar-primary: var(--palette-primary);
+  --sidebar-primary-foreground: var(--palette-primary-foreground);
+  --sidebar-accent: var(--palette-accent);
+  --sidebar-accent-foreground: var(--palette-accent-foreground);
+  --sidebar-border: var(--palette-border);
+  --sidebar-ring: var(--palette-ring);
+}
+
+.dark [data-site-palette] {
+  --background: color-mix(in oklch, var(--palette-background) 12%, #0b0d12);
+  --foreground: color-mix(in oklch, var(--palette-foreground) 25%, #fff);
+  --card: color-mix(in oklch, var(--palette-surface) 14%, #161a22);
+  --card-foreground: color-mix(
+    in oklch,
+    var(--palette-surface-foreground) 25%,
+    #fff
+  );
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --heading: color-mix(in oklch, var(--palette-heading) 30%, #fff);
+  --muted: color-mix(in oklch, var(--palette-muted) 13%, #222833);
+  --muted-foreground: color-mix(
+    in oklch,
+    var(--palette-muted-foreground) 25%,
+    #fff
+  );
+  --border: color-mix(in oklch, var(--palette-border) 28%, #fff);
+  --input: var(--border);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--card-foreground);
+  --sidebar-border: var(--border);
+}
+
+[data-site-palette] :is(h1, h2, h3) {
+  color: var(--heading);
+}
+
+[data-site-palette] .bg-primary :is(h1, h2, h3) {
+  color: var(--primary-foreground);
+}
+
+[data-site-palette] .text-amber-950 :is(h1, h2, h3) {
+  color: inherit;
+}
+
 @theme inline {
   --font-sans: var(--font-inter);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);

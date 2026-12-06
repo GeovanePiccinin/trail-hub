@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import type { Role } from "@/generated/prisma/enums";
 import { TagInput } from "@/components/forms/tag-input";
+import { StructuredContentField } from "@/components/forms/structured-content-field";
 import { FieldHint } from "@/components/forms/field-hint";
 import { TextFormField } from "@/components/forms/text-form-field";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,9 @@ export function ItineraryForm({
     defaultValues: {
       title: itinerary?.title ?? "",
       description: itinerary?.description ?? "",
+      descriptionBlocks: itinerary?.descriptionBlocks ?? [],
+      itinerarySteps: itinerary?.itinerarySteps ?? [],
+      packingChecklist: itinerary?.packingChecklist ?? [],
       mainDestination: itinerary?.mainDestination ?? "",
       additionalDestinations:
         itinerary?.additionalDestinations.join("\n") ?? "",
@@ -148,6 +152,12 @@ export function ItineraryForm({
         {role === "ADMIN" && itinerary && (
           <p className="text-sm">Organização: {itinerary.organizer.name}</p>
         )}
+        {itinerary && (
+          <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            Salvar remove a aprovação e despublica todos os passeios vinculados
+            a este roteiro.
+          </p>
+        )}
 
         <TextFormField
           form={form}
@@ -171,6 +181,28 @@ export function ItineraryForm({
             </p>
           )}
         </div>
+        {(
+          [
+            ["descriptionBlocks", "Blocos de descrição"],
+            ["itinerarySteps", "Etapas do roteiro"],
+            ["packingChecklist", "Checklist pré-embarque"],
+          ] as const
+        ).map(([name, label]) => (
+          <Controller
+            key={name}
+            control={form.control}
+            name={name}
+            render={({ field, fieldState }) => (
+              <StructuredContentField
+                label={label}
+                value={field.value ?? []}
+                onChange={field.onChange}
+                disabled={pending}
+                invalid={fieldState.invalid}
+              />
+            )}
+          />
+        ))}
         <TextFormField
           form={form}
           name="mainDestination"

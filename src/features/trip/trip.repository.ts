@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { Role } from "@/generated/prisma/enums";
 import { writeAuditLog } from "@/lib/audit/audit-log";
 import { prisma } from "@/lib/db/prisma";
+import { structuredContentSchema } from "@/lib/structured-content";
 import { DomainError } from "@/lib/errors/domain-error";
 import {
   createItineraryInTransaction,
@@ -49,6 +50,9 @@ const select = {
   paymentConditions: true,
   includedItems: true,
   excludedItems: true,
+  includedDetails: true,
+  excludedDetails: true,
+  warnings: true,
   logisticsDetails: true,
   availabilityStatus: true,
   remainingSpots: true,
@@ -84,6 +88,8 @@ function toLocalDateTime(date: Date | null): string | null {
 function toItem(record: TripRecord): TripItem {
   return {
     ...record,
+    includedDetails: structuredContentSchema.parse(record.includedDetails),
+    excludedDetails: structuredContentSchema.parse(record.excludedDetails),
     guides: record.guides.map(({ guide }) => guide),
     startDate: toDay(record.startDate),
     endDate: toDay(record.endDate),
@@ -106,6 +112,9 @@ function tripFields(data: Omit<UpdateTripData, "id" | "stops" | "guideIds">) {
     paymentConditions: data.paymentConditions,
     includedItems: data.includedItems,
     excludedItems: data.excludedItems,
+    includedDetails: data.includedDetails,
+    excludedDetails: data.excludedDetails,
+    warnings: data.warnings,
     logisticsDetails: data.logisticsDetails,
     availabilityStatus: data.availabilityStatus,
     remainingSpots: data.remainingSpots,

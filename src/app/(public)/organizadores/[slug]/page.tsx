@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Globe, MessageCircle } from "lucide-react";
 import { CatalogFilters } from "@/features/catalog/catalog-filters";
+import { CatalogCalendar } from "@/features/catalog/catalog-calendar";
 import { CatalogResults } from "@/features/catalog/catalog-results";
 import * as catalog from "@/features/catalog/catalog.service";
 
@@ -36,7 +37,17 @@ export default async function OrganizerPage({
 
   const query = catalog.parseCatalogQuery(await searchParams);
   const basePath = `/organizadores/${organizer.slug}`;
-  const result = await catalog.listTrips(query, organizer.slug);
+  const month =
+    query.date?.slice(0, 7) ??
+    query.calendarMonth ??
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" })
+      .format(new Date())
+      .slice(0, 7);
+  const [result, options, days] = await Promise.all([
+    catalog.listTrips(query, organizer.slug),
+    catalog.getFilterOptions(organizer.slug),
+    catalog.getCalendarDays(query, month, organizer.slug),
+  ]);
   const link =
     "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium hover:bg-muted";
 
@@ -74,8 +85,17 @@ export default async function OrganizerPage({
           ) : null}
         </div>
       </section>
-      <CatalogFilters query={query} action={basePath} />
-      <CatalogResults result={result} query={query} basePath={basePath} />
+      <CatalogFilters
+        key={JSON.stringify(query)}
+        query={query}
+        action={basePath}
+        options={options}
+        showOrganizer={false}
+      />
+      <div className="grid gap-6">
+        <CatalogCalendar month={month} selected={query.date} days={days} />
+        <CatalogResults result={result} query={query} basePath={basePath} />
+      </div>
     </div>
   );
 }

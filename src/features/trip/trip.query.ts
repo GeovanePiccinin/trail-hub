@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { StructuredContent } from "@/lib/structured-content";
 import type {
   AvailabilityStatus,
   PublicationStatus,
@@ -56,6 +57,9 @@ export interface TripItem {
   paymentConditions: string[];
   includedItems: string[];
   excludedItems: string[];
+  includedDetails: StructuredContent;
+  excludedDetails: StructuredContent;
+  warnings: string | null;
   logisticsDetails: string | null;
   availabilityStatus: AvailabilityStatus;
   remainingSpots: number | null;

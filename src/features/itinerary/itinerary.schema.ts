@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { tagList } from "@/lib/tag-list";
+import { structuredContentSchema } from "@/lib/structured-content";
 
 const id = z.string().trim().min(1);
 
@@ -53,6 +54,9 @@ const additionalDestinations = z
 const fields = {
   title: z.string().trim().min(1, "Informe o título.").max(200),
   description: optionalText(5000),
+  descriptionBlocks: structuredContentSchema,
+  itinerarySteps: structuredContentSchema,
+  packingChecklist: structuredContentSchema,
   mainDestination: optionalText(200),
   additionalDestinations,
   attractions: tagList(),

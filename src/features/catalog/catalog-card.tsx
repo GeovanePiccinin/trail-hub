@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { CalendarDays, Check, Clock, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatDeparture, formatDuration, formatPrice } from "./catalog.format";
 import { CardCarousel } from "./image-carousel";
@@ -100,12 +100,16 @@ export function CatalogCard({
         {trip.highlights.length > 0 || trip.boarding ? (
           <ul className="space-y-0.5 text-sm text-muted-foreground">
             {trip.highlights.map((item) => (
-              <li key={item} className="truncate">
-                ✓ {item}
+              <li key={item} className="flex items-center gap-1">
+                <Check className="size-4 shrink-0" aria-hidden />{" "}
+                <span className="truncate">{item}</span>
               </li>
             ))}
             {trip.boarding ? (
-              <li className="truncate">📍 Embarque: {trip.boarding}</li>
+              <li className="flex items-center gap-1">
+                <MapPin className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">Embarque: {trip.boarding}</span>
+              </li>
             ) : null}
           </ul>
         ) : null}

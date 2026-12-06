@@ -40,6 +40,9 @@ function updateFields(data: ItineraryData | AdminItineraryData): ItineraryData {
   return {
     title: data.title,
     description: data.description,
+    descriptionBlocks: data.descriptionBlocks,
+    itinerarySteps: data.itinerarySteps,
+    packingChecklist: data.packingChecklist,
     mainDestination: data.mainDestination,
     additionalDestinations: data.additionalDestinations,
     attractions: data.attractions,

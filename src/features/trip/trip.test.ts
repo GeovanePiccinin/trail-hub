@@ -195,12 +195,10 @@ describe("trip management", () => {
       ],
       itineraryId,
     });
-    await expect(
-      itineraryService.update(organizers[1], {
-        id: itineraryId,
-        ...createTripItineraryData(),
-      }),
-    ).rejects.toThrow("Crie outro roteiro");
+    await itineraryService.update(organizers[1], {
+      id: itineraryId,
+      ...createTripItineraryData(),
+    });
 
     expect(
       createAdminTripSchema.safeParse({ newItinerary: { title: "No owner" } })
@@ -371,12 +369,62 @@ describe("trip management", () => {
       await rm(storageDir, { recursive: true, force: true });
     }
   });
+
+  it("persists reusable itinerary content and trip-specific details", async () => {
+    const tripId = await service.create(
+      organizers[0],
+      createTripSchema.parse({
+        newItinerary: {
+          title: `Structured ${suffix}`,
+          descriptionBlocks: [
+            { title: "Visão geral", text: "Descrição do passeio." },
+          ],
+          itinerarySteps: [{ title: "Manhã", text: "Saída para a trilha." }],
+          packingChecklist: [{ title: "Água", text: "Levar dois litros." }],
+        },
+        includedDetails: [{ title: "Transporte", text: "Van executiva." }],
+        excludedDetails: [
+          { title: "Alimentação", text: "Por conta do viajante." },
+        ],
+        warnings: "Confira a previsão do tempo.",
+      }),
+    );
+    tripIds.push(tripId);
+    const trip = await service.detail(organizers[0], tripId);
+    expect(trip).toMatchObject({
+      includedDetails: [{ title: "Transporte", text: "Van executiva." }],
+      excludedDetails: [
+        { title: "Alimentação", text: "Por conta do viajante." },
+      ],
+      warnings: "Confira a previsão do tempo.",
+    });
+    expect(
+      await itineraryService.detail(organizers[0], trip.itineraryId),
+    ).toMatchObject({
+      descriptionBlocks: [
+        { title: "Visão geral", text: "Descrição do passeio." },
+      ],
+      itinerarySteps: [{ title: "Manhã", text: "Saída para a trilha." }],
+      packingChecklist: [{ title: "Água", text: "Levar dois litros." }],
+    });
+    expect(
+      createTripSchema.safeParse({
+        newItinerary: {
+          title: "Roteiro",
+          itinerarySteps: [{ title: "Sem descrição", text: "" }],
+        },
+      }).success,
+    ).toBe(false);
+  });
 });
 
 function createTripItineraryData() {
   return {
     title: "Changed",
     description: null,
+    descriptionBlocks: [],
+    itinerarySteps: [],
+    packingChecklist: [],
     mainDestination: null,
     additionalDestinations: [],
     attractions: [],

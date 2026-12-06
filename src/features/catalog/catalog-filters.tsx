@@ -11,12 +11,24 @@ const label = "grid gap-1 text-xs font-medium text-muted-foreground";
 export function CatalogFilters({
   query,
   action,
+  options,
+  showOrganizer = true,
 }: {
   query: CatalogQuery;
   action: string;
+  options: {
+    destinations: string[];
+    organizers: { slug: string; name: string }[];
+  };
+  showOrganizer?: boolean;
 }) {
   const activeCount = [
     query.month,
+    query.destination,
+    query.organizer,
+    query.date,
+    query.period,
+    query.category,
     query.format,
     query.difficulty,
     query.maxPrice,
@@ -31,6 +43,12 @@ export function CatalogFilters({
       action={action}
       className="grid gap-3 rounded-2xl border bg-card p-3 shadow-sm sm:p-4"
     >
+      {query.calendarMonth && (
+        <input type="hidden" name="calendarMonth" value={query.calendarMonth} />
+      )}
+      {query.category && (
+        <input type="hidden" name="category" value={query.category} />
+      )}
       <div className="flex gap-2">
         <label className="sr-only" htmlFor="catalog-q">
           Buscar passeio ou destino
@@ -59,6 +77,59 @@ export function CatalogFilters({
       </div>
 
       <FiltersShell activeCount={activeCount}>
+        <label className={label}>
+          Destino
+          <select
+            name="destination"
+            defaultValue={query.destination ?? ""}
+            className={field}
+          >
+            <option value="">Todos</option>
+            {options.destinations.map((destination) => (
+              <option key={destination} value={destination}>
+                {destination}
+              </option>
+            ))}
+          </select>
+        </label>
+        {showOrganizer && (
+          <label className={label}>
+            Organizador
+            <select
+              name="organizer"
+              defaultValue={query.organizer ?? ""}
+              className={field}
+            >
+              <option value="">Todos</option>
+              {options.organizers.map((organizer) => (
+                <option key={organizer.slug} value={organizer.slug}>
+                  {organizer.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className={label}>
+          Período
+          <select
+            name="period"
+            defaultValue={query.period ?? ""}
+            className={field}
+          >
+            <option value="">Qualquer</option>
+            <option value="weekend">Este fim de semana</option>
+            <option value="15days">Próximos 15 dias</option>
+          </select>
+        </label>
+        <label className={label}>
+          Data específica
+          <input
+            name="date"
+            type="date"
+            defaultValue={query.date ?? ""}
+            className={field}
+          />
+        </label>
         <label className={label}>
           Mês
           <select

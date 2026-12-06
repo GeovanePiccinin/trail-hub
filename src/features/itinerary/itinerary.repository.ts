@@ -5,6 +5,7 @@ import { AuthorizationError } from "@/lib/auth/authorization";
 import { DomainError } from "@/lib/errors/domain-error";
 import { writeAuditLog } from "@/lib/audit/audit-log";
 import { prisma } from "@/lib/db/prisma";
+import { structuredContentSchema } from "@/lib/structured-content";
 import type { ItineraryItem, ItineraryListQuery } from "./itinerary.query";
 import type {
   AdminItineraryData,
@@ -23,6 +24,9 @@ const select = {
   organizerId: true,
   title: true,
   description: true,
+  descriptionBlocks: true,
+  itinerarySteps: true,
+  packingChecklist: true,
   mainDestination: true,
   additionalDestinations: true,
   attractions: true,
@@ -41,6 +45,9 @@ type ItineraryRecord = Prisma.ItineraryGetPayload<{ select: typeof select }>;
 function toItem(record: ItineraryRecord): ItineraryItem {
   return {
     ...record,
+    descriptionBlocks: structuredContentSchema.parse(record.descriptionBlocks),
+    itinerarySteps: structuredContentSchema.parse(record.itinerarySteps),
+    packingChecklist: structuredContentSchema.parse(record.packingChecklist),
     distanceKm:
       record.distanceKm === null ? null : Number(record.distanceKm.toString()),
   };
@@ -122,6 +129,9 @@ export function itineraryFields(data: ItineraryData) {
   return {
     title: data.title,
     description: data.description,
+    descriptionBlocks: data.descriptionBlocks,
+    itinerarySteps: data.itinerarySteps,
+    packingChecklist: data.packingChecklist,
     mainDestination: data.mainDestination,
     additionalDestinations: data.additionalDestinations,
     attractions: data.attractions,
@@ -271,13 +281,20 @@ export async function updateItinerary(
     });
     if (!itinerary) throw new DomainError("Roteiro não encontrado.");
 
-    const trips = await tx.trip.count({ where: { itineraryId: id } });
-    if (trips > 0) {
-      throw new DomainError(
-        "Este roteiro já possui passeios associados. Crie outro roteiro para preservar o histórico.",
-      );
-    }
-
+    await tx.$queryRaw`SELECT "id" FROM "trips" WHERE "itineraryId" = ${id} ORDER BY "id" FOR UPDATE`;
+    await tx.trip.updateMany({
+      where: { itineraryId: id },
+      data: {
+        reviewStatus: "NOT_SUBMITTED",
+        reviewedById: null,
+        reviewedAt: null,
+        rejectionReason: null,
+      },
+    });
+    await tx.trip.updateMany({
+      where: { itineraryId: id, publicationStatus: "PUBLISHED" },
+      data: { publicationStatus: "UNPUBLISHED" },
+    });
     await tx.itinerary.update({
       where: { id },
       data: itineraryFields(data),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { StructuredContent } from "@/lib/structured-content";
 
 export const CATALOG_PAGE_SIZE = 12;
 
@@ -7,6 +8,30 @@ const emptyToUndefined = (value: unknown) =>
 
 export const catalogQuerySchema = z.object({
   q: z.preprocess(emptyToUndefined, z.string().trim().max(80).optional()),
+  destination: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().max(200).optional(),
+  ),
+  organizer: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().max(200).optional(),
+  ),
+  date: z.preprocess(emptyToUndefined, z.iso.date().optional()),
+  calendarMonth: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .optional(),
+  ),
+  period: z.preprocess(
+    emptyToUndefined,
+    z.enum(["weekend", "15days"]).optional(),
+  ),
+  category: z.preprocess(
+    emptyToUndefined,
+    z.enum(["weekend", "expedition"]).optional(),
+  ),
   month: z.preprocess(
     emptyToUndefined,
     z
@@ -65,12 +90,18 @@ export interface CatalogTripCard {
 
 export interface CatalogTripDetail extends Omit<CatalogTripCard, "organizer"> {
   description: string | null;
+  descriptionBlocks: StructuredContent;
+  itinerarySteps: StructuredContent;
+  packingChecklist: StructuredContent;
   attractions: string[];
   elevationGainM: number | null;
   priceDetails: string | null;
   paymentConditions: string[];
   includedItems: string[];
   excludedItems: string[];
+  includedDetails: StructuredContent;
+  excludedDetails: StructuredContent;
+  warnings: string | null;
   logisticsDetails: string | null;
   remainingSpots: number | null;
   stops: {

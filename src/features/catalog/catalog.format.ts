@@ -80,11 +80,16 @@ export function buildWhatsAppLink(
 }
 
 export function upcomingMonths(count = 12): { value: string; label: string }[] {
-  const now = new Date();
+  const [year, month] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+  })
+    .format(new Date())
+    .split("-")
+    .map(Number);
   return Array.from({ length: count }, (_, index) => {
-    const date = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + index, 1),
-    );
+    const date = new Date(Date.UTC(year, month - 1 + index, 1));
     const value = `${date.getUTCFullYear()}-${String(
       date.getUTCMonth() + 1,
     ).padStart(2, "0")}`;

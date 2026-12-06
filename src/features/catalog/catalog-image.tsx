@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import { Mountain } from "lucide-react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function CatalogImage({
@@ -15,13 +18,14 @@ export function CatalogImage({
   sizes: string;
   className?: string;
 }) {
-  if (!imageId) {
+  const [failedId, setFailedId] = useState<string | null>(null);
+  if (!imageId || failedId === imageId) {
     return (
       <div
         role="img"
         aria-label={alt}
         className={cn(
-          "flex size-full items-center justify-center bg-gradient-to-br from-slate-200 to-slate-300 text-slate-500 dark:from-slate-800 dark:to-slate-700",
+          "flex size-full items-center justify-center bg-gradient-to-br from-muted to-card text-muted-foreground",
           className,
         )}
       >
@@ -37,6 +41,7 @@ export function CatalogImage({
       sizes={sizes}
       src={`/api/public/trip-images/${imageId}`}
       alt={alt}
+      onError={() => setFailedId(imageId)}
       className={cn("object-cover", className)}
     />
   );

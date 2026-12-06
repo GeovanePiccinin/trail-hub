@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch, Controller, type Resolver } from "react-hook-form";
 import type { Role } from "@/generated/prisma/enums";
 import { TagInput } from "@/components/forms/tag-input";
+import { StructuredContentField } from "@/components/forms/structured-content-field";
 import { FieldHint } from "@/components/forms/field-hint";
 import { itineraryHints } from "@/features/itinerary/itinerary.hints";
 import { TextFormField } from "@/components/forms/text-form-field";
@@ -49,6 +50,9 @@ const tripKeys = [
   "paymentConditions",
   "includedItems",
   "excludedItems",
+  "includedDetails",
+  "excludedDetails",
+  "warnings",
   "logisticsDetails",
   "availabilityStatus",
   "remainingSpots",
@@ -72,6 +76,7 @@ const tripHints = {
   excludedItems: "O que o participante paga à parte ou precisa levar.",
   logisticsDetails:
     "Observações de horários e deslocamento, por exemplo 'retorno sujeito a imprevistos'.",
+  warnings: "Avisos importantes sobre regras, clima ou segurança.",
   availabilityStatus: "Situação atual das vagas para o público.",
   remainingSpots: "Quantidade de vagas ainda disponíveis, se souber.",
   itinerary: "Percurso do passeio. Todo passeio tem um roteiro.",
@@ -81,6 +86,7 @@ const tripHints = {
 const textAreas = [
   ["priceDetails", "Detalhes de preço"],
   ["logisticsDetails", "Logística"],
+  ["warnings", "Observações e atenção"],
 ] as const;
 
 export function TripForm({
@@ -148,6 +154,9 @@ export function TripForm({
       paymentConditions: base?.paymentConditions ?? [],
       includedItems: base?.includedItems ?? [],
       excludedItems: base?.excludedItems ?? [],
+      includedDetails: base?.includedDetails ?? [],
+      excludedDetails: base?.excludedDetails ?? [],
+      warnings: base?.warnings ?? "",
       logisticsDetails: base?.logisticsDetails ?? "",
       availabilityStatus: trip?.availabilityStatus ?? "UNKNOWN",
       remainingSpots: trip?.remainingSpots?.toString() ?? "",
@@ -155,6 +164,9 @@ export function TripForm({
       newItinerary: {
         title: "",
         description: "",
+        descriptionBlocks: [],
+        itinerarySteps: [],
+        packingChecklist: [],
         mainDestination: "",
         additionalDestinations: "",
         attractions: [],
@@ -357,6 +369,34 @@ export function TripForm({
                         {...form.register("newItinerary.description")}
                       />
                     </div>
+                    {(
+                      [
+                        [
+                          "newItinerary.descriptionBlocks",
+                          "Blocos de descrição",
+                        ],
+                        ["newItinerary.itinerarySteps", "Etapas do roteiro"],
+                        [
+                          "newItinerary.packingChecklist",
+                          "Checklist pré-embarque",
+                        ],
+                      ] as const
+                    ).map(([name, label]) => (
+                      <Controller
+                        key={name}
+                        control={form.control}
+                        name={name}
+                        render={({ field, fieldState }) => (
+                          <StructuredContentField
+                            label={label}
+                            value={field.value ?? []}
+                            onChange={field.onChange}
+                            disabled={pending}
+                            invalid={fieldState.invalid}
+                          />
+                        )}
+                      />
+                    ))}
                     <div className="space-y-3">
                       <FieldHint hint={itineraryHints.additionalDestinations}>
                         <Label htmlFor="trip-new-additional">
@@ -606,6 +646,27 @@ export function TripForm({
               />
             )}
           />
+          {(
+            [
+              ["includedDetails", "Detalhes dos itens inclusos"],
+              ["excludedDetails", "Detalhes dos itens não inclusos"],
+            ] as const
+          ).map(([name, label]) => (
+            <Controller
+              key={name}
+              control={form.control}
+              name={name}
+              render={({ field, fieldState }) => (
+                <StructuredContentField
+                  label={label}
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  disabled={pending}
+                  invalid={fieldState.invalid}
+                />
+              )}
+            />
+          ))}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-3">
               <FieldHint hint={tripHints.availabilityStatus}>

@@ -6,6 +6,12 @@ import { CatalogCard } from "./catalog-card";
 function pageHref(base: string, query: CatalogQuery, page: number) {
   const params = new URLSearchParams();
   if (query.q) params.set("q", query.q);
+  if (query.destination) params.set("destination", query.destination);
+  if (query.organizer) params.set("organizer", query.organizer);
+  if (query.date) params.set("date", query.date);
+  if (query.calendarMonth) params.set("calendarMonth", query.calendarMonth);
+  if (query.period) params.set("period", query.period);
+  if (query.category) params.set("category", query.category);
   if (query.month) params.set("month", query.month);
   if (query.format) params.set("format", query.format);
   if (query.difficulty) params.set("difficulty", query.difficulty);
@@ -43,7 +49,12 @@ export function CatalogResults({
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {result.total} {result.total === 1 ? "passeio" : "passeios"}
       </p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 sm:gap-6">
+      {query.date && (
+        <h2 className="font-semibold">
+          Saídas em {query.date.split("-").reverse().join("/")}
+        </h2>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
         {result.items.map((trip, index) => (
           <CatalogCard key={trip.slug} trip={trip} priority={index < 3} />
         ))}

@@ -155,32 +155,60 @@ describe("itinerary management", () => {
     }
   });
 
-  it("blocks edits to itineraries that already have trips", async () => {
+  it("invalidates approval and publication of linked trips when editing an itinerary", async () => {
     const itineraryId = await service.create(
       organizers[0],
       itineraryData(`Referenced ${suffix}`),
     );
     itineraryIds.push(itineraryId);
     const tripId = randomUUID();
-    tripIds.push(tripId);
-    await prisma.trip.create({
-      data: {
-        id: tripId,
-        itineraryId,
-        slug: `synthetic-trip-${suffix}`,
-      },
+    const draftId = randomUUID();
+    tripIds.push(tripId, draftId);
+    await prisma.trip.createMany({
+      data: [
+        {
+          id: tripId,
+          itineraryId,
+          slug: `synthetic-trip-${suffix}`,
+          publicationStatus: "PUBLISHED",
+          reviewStatus: "APPROVED",
+          reviewedById: adminId,
+          reviewedAt: new Date(),
+        },
+        {
+          id: draftId,
+          itineraryId,
+          slug: `synthetic-draft-${suffix}`,
+          publicationStatus: "DRAFT",
+          reviewStatus: "REJECTED",
+          rejectionReason: "Revisar",
+        },
+      ],
     });
 
-    await expect(
-      service.update(organizers[0], {
-        id: itineraryId,
-        ...itineraryData(`Changed ${suffix}`),
-      }),
-    ).rejects.toThrow("Crie outro roteiro");
+    await service.update(organizers[0], {
+      id: itineraryId,
+      ...itineraryData(`Changed ${suffix}`),
+    });
     await expect(
       service.detail(organizers[0], itineraryId),
     ).resolves.toMatchObject({
-      title: `Referenced ${suffix}`,
+      title: `Changed ${suffix}`,
+    });
+    await expect(
+      prisma.trip.findUniqueOrThrow({ where: { id: tripId } }),
+    ).resolves.toMatchObject({
+      reviewStatus: "NOT_SUBMITTED",
+      publicationStatus: "UNPUBLISHED",
+      reviewedById: null,
+      reviewedAt: null,
+    });
+    await expect(
+      prisma.trip.findUniqueOrThrow({ where: { id: draftId } }),
+    ).resolves.toMatchObject({
+      reviewStatus: "NOT_SUBMITTED",
+      publicationStatus: "DRAFT",
+      rejectionReason: null,
     });
   });
 

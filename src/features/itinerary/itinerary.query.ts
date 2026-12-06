@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Difficulty } from "@/generated/prisma/enums";
+import type { StructuredContent } from "@/lib/structured-content";
 
 export const itineraryListQuerySchema = z
   .object({
@@ -20,6 +21,9 @@ export interface ItineraryItem {
   organizerId: string;
   title: string;
   description: string | null;
+  descriptionBlocks: StructuredContent;
+  itinerarySteps: StructuredContent;
+  packingChecklist: StructuredContent;
   mainDestination: string | null;
   additionalDestinations: string[];
   attractions: string[];

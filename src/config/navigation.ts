@@ -7,6 +7,7 @@ import {
   Compass,
   LayoutDashboard,
   Map,
+  Palette,
   Users,
 } from "lucide-react";
 
@@ -41,6 +42,12 @@ export const navigationItems: NavigationItem[] = [
     label: "Contas de organizadores",
     href: "/organizer-accounts",
     icon: Users,
+    roles: adminOnly,
+  },
+  {
+    label: "Aparência do site",
+    href: "/appearance",
+    icon: Palette,
     roles: adminOnly,
   },
   {

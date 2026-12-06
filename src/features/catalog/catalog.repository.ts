@@ -1,5 +1,6 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { structuredContentSchema } from "@/lib/structured-content";
 import {
   CATALOG_PAGE_SIZE,
   type CatalogListResult,
@@ -46,9 +47,7 @@ type CardRecord = Prisma.TripGetPayload<{ select: typeof cardSelect }>;
 
 // Elegibilidade pública: nada fora deste filtro é exposto.
 function eligibleWhere(now = new Date()): Prisma.TripWhereInput {
-  const today = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-  );
+  const today = new Date(`${localDay(now)}T00:00:00Z`);
   return {
     isActive: true,
     publicationStatus: "PUBLISHED",
@@ -72,6 +71,117 @@ function monthRange(month: string) {
     from: new Date(`${month}-01T00:00:00${SP_OFFSET}`),
     to: new Date(`${next}-01T00:00:00${SP_OFFSET}`),
   };
+}
+
+function dateRange(from: string, to: string): Prisma.TripWhereInput {
+  return {
+    OR: [
+      {
+        departureAt: {
+          gte: new Date(`${from}T00:00:00${SP_OFFSET}`),
+          lt: new Date(`${to}T00:00:00${SP_OFFSET}`),
+        },
+      },
+      {
+        departureAt: null,
+        startDate: {
+          gte: new Date(`${from}T00:00:00Z`),
+          lt: new Date(`${to}T00:00:00Z`),
+        },
+      },
+    ],
+  };
+}
+
+function addDays(day: string, days: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function localDay(date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+  }).format(date);
+}
+
+async function categoryIds(
+  category: "weekend" | "expedition",
+): Promise<string[]> {
+  const condition =
+    category === "weekend"
+      ? Prisma.sql`EXTRACT(ISODOW FROM start_day) = 5 AND end_day > start_day AND end_day <= start_day + 2
+        OR EXTRACT(ISODOW FROM start_day) = 6 AND end_day = start_day + 1`
+      : Prisma.sql`end_day - start_day >= 3`;
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id FROM (
+      SELECT id,
+        COALESCE(("departureAt" AT TIME ZONE 'America/Sao_Paulo')::date, "startDate")::date AS start_day,
+        COALESCE(("returnAt" AT TIME ZONE 'America/Sao_Paulo')::date, "endDate")::date AS end_day
+      FROM trips
+    ) AS dates WHERE ${condition}
+  `;
+  return rows.map(({ id }) => id);
+}
+
+async function buildWhere(
+  query: CatalogQuery,
+  organizerSlug?: string,
+  includeDate = true,
+): Promise<Prisma.TripWhereInput> {
+  const and: Prisma.TripWhereInput[] = [eligibleWhere()];
+  if (organizerSlug)
+    and.push({ itinerary: { organizer: { slug: organizerSlug } } });
+  if (query.organizer)
+    and.push({ itinerary: { organizer: { slug: query.organizer } } });
+  if (query.destination)
+    and.push({ itinerary: { mainDestination: query.destination } });
+  if (query.q) {
+    and.push({
+      OR: [
+        { itinerary: { title: { contains: query.q, mode: "insensitive" } } },
+        {
+          itinerary: {
+            mainDestination: { contains: query.q, mode: "insensitive" },
+          },
+        },
+        {
+          itinerary: {
+            organizer: { name: { contains: query.q, mode: "insensitive" } },
+          },
+        },
+        { itinerary: { attractions: { has: query.q } } },
+      ],
+    });
+  }
+  if (query.month) {
+    const { from, to } = monthRange(query.month);
+    and.push(
+      dateRange(from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)),
+    );
+  }
+  if (query.period) {
+    const today = localDay();
+    if (query.period === "15days")
+      and.push(dateRange(today, addDays(today, 15)));
+    else {
+      const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+      const saturday = addDays(today, weekday === 0 ? -1 : 6 - weekday);
+      and.push(
+        dateRange(saturday < today ? today : saturday, addDays(saturday, 2)),
+      );
+    }
+  }
+  if (includeDate && query.date)
+    and.push(dateRange(query.date, addDays(query.date, 1)));
+  if (query.format) and.push({ format: query.format });
+  if (query.category)
+    and.push({ id: { in: await categoryIds(query.category) } });
+  if (query.difficulty)
+    and.push({ itinerary: { difficulty: query.difficulty } });
+  if (query.maxPrice) and.push({ basePrice: { lte: query.maxPrice } });
+  if (query.hideSoldOut) and.push({ availabilityStatus: { not: "SOLD_OUT" } });
+  return { AND: and };
 }
 
 function toCard(record: CardRecord): CatalogTripCard {
@@ -102,49 +212,7 @@ export async function listEligible(
   query: CatalogQuery,
   organizerSlug?: string,
 ): Promise<CatalogListResult> {
-  const and: Prisma.TripWhereInput[] = [eligibleWhere()];
-  if (organizerSlug) {
-    and.push({ itinerary: { organizer: { slug: organizerSlug } } });
-  }
-  if (query.q) {
-    and.push({
-      OR: [
-        { itinerary: { title: { contains: query.q, mode: "insensitive" } } },
-        {
-          itinerary: {
-            mainDestination: { contains: query.q, mode: "insensitive" },
-          },
-        },
-        { itinerary: { attractions: { has: query.q } } },
-      ],
-    });
-  }
-  if (query.month) {
-    const { from, to } = monthRange(query.month);
-    and.push({
-      OR: [
-        { departureAt: { gte: from, lt: to } },
-        {
-          departureAt: null,
-          startDate: {
-            gte: new Date(from.toISOString().slice(0, 10)),
-            lt: new Date(to.toISOString().slice(0, 10)),
-          },
-        },
-      ],
-    });
-  }
-  if (query.format) and.push({ format: query.format });
-  if (query.difficulty) {
-    and.push({ itinerary: { difficulty: query.difficulty } });
-  }
-  // Preço desconhecido não satisfaz um teto de preço.
-  if (query.maxPrice) and.push({ basePrice: { lte: query.maxPrice } });
-  if (query.hideSoldOut) {
-    and.push({ availabilityStatus: { not: "SOLD_OUT" } });
-  }
-
-  const where: Prisma.TripWhereInput = { AND: and };
+  const where = await buildWhere(query, organizerSlug);
   const orderBy: Prisma.TripOrderByWithRelationInput[] =
     query.sort === "price"
       ? [
@@ -169,6 +237,74 @@ export async function listEligible(
   return { items: rows.map(toCard), total, page, totalPages };
 }
 
+export async function listFilterOptions(organizerSlug?: string) {
+  const rows = await prisma.trip.findMany({
+    where: {
+      AND: [
+        eligibleWhere(),
+        ...(organizerSlug
+          ? [{ itinerary: { organizer: { slug: organizerSlug } } }]
+          : []),
+      ],
+    },
+    select: {
+      itinerary: {
+        select: {
+          mainDestination: true,
+          organizer: { select: { name: true, slug: true } },
+        },
+      },
+    },
+    distinct: ["itineraryId"],
+  });
+  return {
+    destinations: [
+      ...new Set(
+        rows
+          .map(({ itinerary }) => itinerary.mainDestination)
+          .filter((value): value is string => Boolean(value)),
+      ),
+    ].sort((a, b) => a.localeCompare(b, "pt-BR")),
+    organizers: [
+      ...new Map(
+        rows.map(({ itinerary }) => [
+          itinerary.organizer.slug,
+          itinerary.organizer,
+        ]),
+      ).values(),
+    ].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
+  };
+}
+
+export async function listCalendarDays(
+  query: CatalogQuery,
+  month: string,
+  organizerSlug?: string,
+) {
+  const { from, to } = monthRange(month);
+  const where = await buildWhere(query, organizerSlug, false);
+  const rows = await prisma.trip.findMany({
+    where: {
+      AND: [
+        where,
+        dateRange(
+          from.toISOString().slice(0, 10),
+          to.toISOString().slice(0, 10),
+        ),
+      ],
+    },
+    select: { departureAt: true, startDate: true },
+  });
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const day = row.departureAt
+      ? localDay(row.departureAt)
+      : row.startDate?.toISOString().slice(0, 10);
+    if (day) counts.set(day, (counts.get(day) ?? 0) + 1);
+  }
+  return [...counts].map(([date, count]) => ({ date, count }));
+}
+
 export async function findEligibleBySlug(
   slug: string,
 ): Promise<CatalogTripDetail | null> {
@@ -179,6 +315,9 @@ export async function findEligibleBySlug(
       paymentConditions: true,
       includedItems: true,
       excludedItems: true,
+      includedDetails: true,
+      excludedDetails: true,
+      warnings: true,
       priceDetails: true,
       logisticsDetails: true,
       remainingSpots: true,
@@ -194,6 +333,9 @@ export async function findEligibleBySlug(
         select: {
           title: true,
           description: true,
+          descriptionBlocks: true,
+          itinerarySteps: true,
+          packingChecklist: true,
           mainDestination: true,
           attractions: true,
           difficulty: true,
@@ -220,12 +362,20 @@ export async function findEligibleBySlug(
   return {
     ...card,
     description: itinerary.description,
+    descriptionBlocks: structuredContentSchema.parse(
+      itinerary.descriptionBlocks,
+    ),
+    itinerarySteps: structuredContentSchema.parse(itinerary.itinerarySteps),
+    packingChecklist: structuredContentSchema.parse(itinerary.packingChecklist),
     attractions: itinerary.attractions,
     elevationGainM: itinerary.elevationGainM,
     priceDetails: row.priceDetails,
     paymentConditions: row.paymentConditions,
     includedItems: row.includedItems,
     excludedItems: row.excludedItems,
+    includedDetails: structuredContentSchema.parse(row.includedDetails),
+    excludedDetails: structuredContentSchema.parse(row.excludedDetails),
+    warnings: row.warnings,
     logisticsDetails: row.logisticsDetails,
     remainingSpots: row.remainingSpots,
     images: row.images,

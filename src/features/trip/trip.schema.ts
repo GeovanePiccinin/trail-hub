@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { tagList } from "@/lib/tag-list";
+import { structuredContentSchema } from "@/lib/structured-content";
 import {
   createAdminItinerarySchema,
   createItinerarySchema,
@@ -131,6 +132,9 @@ const tripFields = {
   paymentConditions: tagList(),
   includedItems: tagList(),
   excludedItems: tagList(),
+  includedDetails: structuredContentSchema,
+  excludedDetails: structuredContentSchema,
+  warnings: optionalText(5000),
   logisticsDetails: optionalText(5000),
   availabilityStatus: z
     .enum(["UNKNOWN", "AVAILABLE", "LAST_SPOTS", "SOLD_OUT"])

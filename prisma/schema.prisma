@@ -55,6 +55,13 @@ enum ReviewStatus {
   REJECTED
 }
 
+enum SitePalette {
+  CURRENT
+  RUST
+  BLUE
+  OLIVE
+}
+
 model User {
   id             String   @id @default(cuid())
   name           String
@@ -145,6 +152,9 @@ model Itinerary {
   organizerId            String
   title                  String
   description            String?
+  descriptionBlocks      Json       @default("[]")
+  itinerarySteps         Json       @default("[]")
+  packingChecklist       Json       @default("[]")
   mainDestination        String?
   additionalDestinations String[]   @default([])
   attractions            String[]   @default([])
@@ -178,6 +188,9 @@ model Trip {
   paymentConditions     String[]           @default([])
   includedItems         String[]           @default([])
   excludedItems         String[]           @default([])
+  includedDetails       Json               @default("[]")
+  excludedDetails       Json               @default("[]")
+  warnings              String?
   logisticsDetails      String?
   sourceReference       String?
   sourceUrl             String?
@@ -194,8 +207,8 @@ model Trip {
   createdAt             DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt             DateTime           @updatedAt @db.Timestamptz(3)
 
-  itinerary  Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Restrict)
-  reviewedBy User?     @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
+  itinerary  Itinerary   @relation(fields: [itineraryId], references: [id], onDelete: Restrict)
+  reviewedBy User?       @relation(fields: [reviewedById], references: [id], onDelete: Restrict)
   stops      TripStop[]
   guides     TripGuide[]
   images     TripImage[]
@@ -280,4 +293,27 @@ model RateLimitBucket {
 
   @@index([expiresAt])
   @@map("rate_limit_buckets")
+}
+
+model SiteAppearance {
+  id              String             @id @default("global")
+  palette         SitePalette        @default(CURRENT)
+  customPaletteId String?
+  customPalette   SiteCustomPalette? @relation(fields: [customPaletteId], references: [id], onDelete: SetNull)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([customPaletteId])
+  @@map("site_appearance")
+}
+
+model SiteCustomPalette {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  tokens    Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  activeIn SiteAppearance[]
+
+  @@map("site_custom_palettes")
 }

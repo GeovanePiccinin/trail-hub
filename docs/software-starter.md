@@ -77,14 +77,13 @@ gerado precisa de revisão e testes de autorização.
 `itinerary` permite ao ADMIN gerenciar roteiros de todas as organizações e ao
 ORGANIZER apenas os roteiros da organização vinculada à conta. A propriedade é
 derivada e verificada no servidor; a interface não permite transferir roteiros.
-Não há exclusão física. Um roteiro com passeios associados não pode ser editado;
-cadastre outro para preservar o histórico.
+Não há exclusão física. Editar um roteiro remove a aprovação e despublica todos
+os passeios associados; é necessário revisar e publicar novamente.
 
 `trip` cadastra e edita passeios sempre em rascunho; a propriedade deriva do
 roteiro (`Trip.itinerary.organizerId`) e é verificada no servidor. No cadastro,
 o passeio usa um roteiro existente ou cria um novo na mesma transação. O roteiro
-de um passeio não pode ser trocado, e submissão, aprovação e publicação ficam
-para fatias seguintes.
+de um passeio não pode ser trocado.
 
 Itens inclusos e não inclusos são listas (chips). As sugestões vêm de
 `config/trip-catalog.json` (inclusos, não inclusos e pontos de embarque), lido
@@ -122,6 +121,19 @@ ativo; esgotados aparecem com selo e podem ser ocultados no filtro. Imagens
 públicas saem de `GET /api/public/trip-images/[id]`, apenas de passeios
 elegíveis. Dados internos (fonte, e-mail e Cadastur de guias) nunca são
 expostos; a regra fica em `eligibleWhere()` no repository.
+
+A aparência global do site é configurada por ADMIN em `/appearance`, com
+prévia, paleta atual, três presets e paletas personalizadas. Uma paleta pode definir cores
+por função (fundos, superfícies, textos, títulos, ações, destaques, bordas e
+foco); a escolha fica persistida e vale para o catálogo público e o painel. O
+modo escuro deriva automaticamente tons escuros das cores configuradas. As
+cores de estado (sucesso, alerta e erro) permanecem semânticas.
+
+A agenda usa FullCalendar e compartilha os filtros do catálogo. Fins de semana
+são passeios com saída e retorno entre sexta e domingo, com pelo menos duas
+datas; expedições duram ao menos quatro dias. Datas insuficientes não recebem
+essas classificações. Os roteiros armazenam blocos de descrição, etapas e
+checklist; cada passeio pode acrescentar detalhes dos itens e observações.
 
 ## Autenticação e autorização
 

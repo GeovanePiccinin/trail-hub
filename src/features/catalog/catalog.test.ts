@@ -150,4 +150,70 @@ describe("public catalog", () => {
     expect(await repository.findEligibleImage(imageId)).not.toBeNull();
     expect(await repository.findEligibleImage(hiddenImageId)).toBeNull();
   });
+
+  it("combines calendar, organizer and destination filters and classifies trips by dates", async () => {
+    const weekend = await createTrip("weekend", {
+      departureAt: new Date("2035-01-06T01:00:00Z"),
+      returnAt: new Date("2035-01-07T22:00:00Z"),
+    });
+    await prisma.itinerary.update({
+      where: { id: weekend.itineraryId },
+      data: { mainDestination: "Serra de teste" },
+    });
+    await createTrip("expedition", {
+      departureAt: new Date("2035-01-08T12:00:00Z"),
+      returnAt: new Date("2035-01-11T22:00:00Z"),
+    });
+    await createTrip("unknown-duration", {
+      departureAt: new Date("2035-01-09T12:00:00Z"),
+    });
+
+    expect(await slugs({ category: "weekend" })).toEqual([`weekend-${suffix}`]);
+    expect(await slugs({ category: "expedition" })).toEqual([
+      `expedition-${suffix}`,
+    ]);
+    expect(
+      await slugs({
+        date: "2035-01-05",
+        destination: "Serra de teste",
+        organizer: organizerSlug,
+      }),
+    ).toEqual([`weekend-${suffix}`]);
+    expect(
+      await repository.listCalendarDays(
+        parse({ hideSoldOut: "1" }),
+        "2035-01",
+        organizerSlug,
+      ),
+    ).toEqual(expect.arrayContaining([{ date: "2035-01-05", count: 1 }]));
+    const options = await repository.listFilterOptions(organizerSlug);
+    expect(options.destinations).toContain("Serra de teste");
+    expect(options.organizers).toEqual([
+      { name: "Org catálogo", slug: organizerSlug },
+    ]);
+  });
+
+  it("returns structured public content without exposing source data", async () => {
+    const trip = await createTrip("structured", {
+      includedDetails: [{ title: "Transporte", text: "Van executiva" }],
+      warnings: "Conferir a previsão do tempo.",
+    });
+    await prisma.itinerary.update({
+      where: { id: trip.itineraryId },
+      data: {
+        descriptionBlocks: [{ title: "Sobre", text: "Passeio de montanha" }],
+        itinerarySteps: [{ title: "Manhã", text: "Início da trilha" }],
+        packingChecklist: [{ title: "Água", text: "Levar dois litros" }],
+      },
+    });
+    expect(
+      await repository.findEligibleBySlug(`structured-${suffix}`),
+    ).toMatchObject({
+      descriptionBlocks: [{ title: "Sobre", text: "Passeio de montanha" }],
+      itinerarySteps: [{ title: "Manhã", text: "Início da trilha" }],
+      packingChecklist: [{ title: "Água", text: "Levar dois litros" }],
+      includedDetails: [{ title: "Transporte", text: "Van executiva" }],
+      warnings: "Conferir a previsão do tempo.",
+    });
+  });
 });
