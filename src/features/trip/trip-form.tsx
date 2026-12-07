@@ -12,6 +12,7 @@ import { TextFormField } from "@/components/forms/text-form-field";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { ItineraryOrganizerOption } from "@/features/itinerary/itinerary.query";
 import type {
@@ -21,6 +22,7 @@ import type {
 } from "./trip.query";
 import { TripStopsField } from "./trip-stops-field";
 import { TripImagesField } from "./trip-images-field";
+import { TripImageSelection } from "./trip-image-selection";
 import { GuidePicker, type NewGuideInput } from "./guide-picker";
 import type { GuideOption } from "@/features/guide/guide.query";
 import { tripFormSchemas, type TripFormInput } from "./trip.schema";
@@ -62,8 +64,8 @@ const tripHints = {
   startDate: "Data em que o passeio começa.",
   endDate: "Data em que o passeio termina. Em bate-volta, igual à de início.",
   format: "Bate-volta (no mesmo dia) ou vários dias.",
-  departureAt: "Data e hora da saída (horário de Brasília).",
-  returnAt: "Data e hora previstas para o retorno (horário de Brasília).",
+  departureAt: "Horário de saída na data de início (horário de Brasília).",
+  returnAt: "Horário de retorno na data final (horário de Brasília).",
   stops:
     "Locais de embarque, desembarque e paradas no caminho, com horário previsto.",
   guides: "Guias que conduzem este passeio. Cadastre novos em Guias.",
@@ -119,10 +121,11 @@ export function TripForm({
     guide: NewGuideInput & { organizerId?: string },
   ) => Promise<string>;
   pending: boolean;
-  onSubmit: (data: TripSubmission) => void;
+  onSubmit: (data: TripSubmission, images: File[]) => void;
   onCancel: () => void;
 }) {
   const [chosenMode, setMode] = useState<Mode>("existing");
+  const [images, setImages] = useState<File[]>([]);
   const noItineraries =
     !itinerariesPending && !itinerariesError && itineraries.length === 0;
   const mode: Mode = noItineraries ? "new" : chosenMode;
@@ -204,6 +207,25 @@ export function TripForm({
   );
   const canSave =
     !pending && (trip || (!itinerariesPending && !itinerariesError));
+  const startDate = useWatch({ control: form.control, name: "startDate" });
+  const endDate = useWatch({ control: form.control, name: "endDate" });
+
+  const dateFields = [
+    {
+      date: "startDate",
+      time: "departureAt",
+      dateLabel: "Data de início",
+      timeLabel: "Horário de saída",
+      value: startDate,
+    },
+    {
+      date: "endDate",
+      time: "returnAt",
+      dateLabel: "Data final",
+      timeLabel: "Horário de retorno",
+      value: endDate,
+    },
+  ] as const;
 
   function submit(): void {
     const values = form.getValues();
@@ -213,12 +235,12 @@ export function TripForm({
       availableGuides.some((guide) => guide.id === id),
     );
     if (trip) {
-      onSubmit(payload);
+      onSubmit(payload, images);
       return;
     }
 
     if (mode === "existing") {
-      onSubmit({ ...payload, itineraryId: values.itineraryId });
+      onSubmit({ ...payload, itineraryId: values.itineraryId }, images);
       return;
     }
 
@@ -229,7 +251,7 @@ export function TripForm({
       });
       return;
     }
-    onSubmit({ ...payload, newItinerary: values.newItinerary });
+    onSubmit({ ...payload, newItinerary: values.newItinerary }, images);
   }
 
   return (
@@ -484,40 +506,87 @@ export function TripForm({
         <fieldset className="space-y-6 rounded-md border p-5">
           <legend className="px-1 text-sm font-medium">Passeio</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextFormField
-              form={form}
-              name="startDate"
-              label="Data de início"
-              hint={tripHints.startDate}
-              placeholder="AAAA-MM-DD"
-              disabled={pending}
-            />
-            <TextFormField
-              form={form}
-              name="endDate"
-              label="Data final"
-              hint={tripHints.endDate}
-              placeholder="AAAA-MM-DD"
-              disabled={pending}
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextFormField
-              form={form}
-              name="departureAt"
-              label="Saída (data e hora)"
-              hint={tripHints.departureAt}
-              type="datetime-local"
-              disabled={pending}
-            />
-            <TextFormField
-              form={form}
-              name="returnAt"
-              label="Retorno (data e hora)"
-              hint={tripHints.returnAt}
-              type="datetime-local"
-              disabled={pending}
-            />
+            {dateFields.map(({ date, time, dateLabel, timeLabel, value }) => (
+              <div key={date} className="space-y-4 rounded-md border p-4">
+                <Controller
+                  control={form.control}
+                  name={date}
+                  render={({ field, fieldState }) => (
+                    <div className="space-y-3">
+                      <FieldHint hint={tripHints[date]}>
+                        <Label htmlFor={`trip-${date}`}>{dateLabel}</Label>
+                      </FieldHint>
+                      <Input
+                        id={`trip-${date}`}
+                        type="date"
+                        disabled={pending}
+                        value={field.value ?? ""}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                        onChange={(event) => {
+                          const nextDate = event.target.value;
+                          const existingTime = form
+                            .getValues(time)
+                            ?.slice(11, 16);
+                          field.onChange(nextDate);
+                          if (existingTime) {
+                            form.setValue(
+                              time,
+                              nextDate ? `${nextDate}T${existingTime}` : "",
+                              { shouldDirty: true, shouldValidate: true },
+                            );
+                          }
+                        }}
+                      />
+                      {fieldState.error && (
+                        <p className="text-sm text-destructive" role="alert">
+                          {fieldState.error.message}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                />
+                <Controller
+                  control={form.control}
+                  name={time}
+                  render={({ field, fieldState }) => (
+                    <div className="space-y-3">
+                      <FieldHint hint={tripHints[time]}>
+                        <Label htmlFor={`trip-${time}`}>
+                          {timeLabel} (opcional)
+                        </Label>
+                      </FieldHint>
+                      <Input
+                        id={`trip-${time}`}
+                        type="time"
+                        disabled={pending || !value}
+                        value={field.value?.slice(11, 16) ?? ""}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                        onChange={(event) =>
+                          field.onChange(
+                            event.target.value
+                              ? `${value}T${event.target.value}`
+                              : "",
+                          )
+                        }
+                      />
+                      {fieldState.error && (
+                        <p className="text-sm text-destructive" role="alert">
+                          {fieldState.error.message}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                />
+                {trip?.[time] && trip[time]?.slice(0, 10) !== trip[date] && (
+                  <p className="text-xs text-muted-foreground">
+                    Registro anterior: {trip[time]?.replace("T", " ")}. Ele será
+                    preservado até você alterar esta data ou horário.
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
           <TripStopsField
             control={form.control}
@@ -557,9 +626,12 @@ export function TripForm({
           {trip ? (
             <TripImagesField tripId={trip.id} hint={tripHints.images} />
           ) : (
-            <p className="text-muted-foreground text-xs">
-              Imagens: salve o passeio e use Editar para adicioná-las.
-            </p>
+            <TripImageSelection
+              files={images}
+              onChange={setImages}
+              disabled={pending}
+              hint={tripHints.images}
+            />
           )}
           <div className="space-y-3">
             <FieldHint hint={tripHints.format}>
@@ -616,56 +688,52 @@ export function TripForm({
               />
             )}
           />
-          <Controller
-            control={form.control}
-            name="includedItems"
-            render={({ field }) => (
-              <TagInput
-                id="trip-includedItems"
-                label="Itens inclusos"
-                hint={tripHints.includedItems}
-                value={Array.isArray(field.value) ? field.value : []}
-                onChange={field.onChange}
-                suggestions={suggestions.includedItems}
-                disabled={pending}
-              />
-            )}
-          />
-          <Controller
-            control={form.control}
-            name="excludedItems"
-            render={({ field }) => (
-              <TagInput
-                id="trip-excludedItems"
-                label="Itens não inclusos"
-                hint={tripHints.excludedItems}
-                value={Array.isArray(field.value) ? field.value : []}
-                onChange={field.onChange}
-                suggestions={suggestions.excludedItems}
-                disabled={pending}
-              />
-            )}
-          />
           {(
             [
-              ["includedDetails", "Detalhes dos itens inclusos"],
-              ["excludedDetails", "Detalhes dos itens não inclusos"],
+              [
+                "includedItems",
+                "Itens inclusos",
+                "includedDetails",
+                "Detalhes dos itens inclusos",
+              ],
+              [
+                "excludedItems",
+                "Itens não inclusos",
+                "excludedDetails",
+                "Detalhes dos itens não inclusos",
+              ],
             ] as const
-          ).map(([name, label]) => (
-            <Controller
-              key={name}
-              control={form.control}
-              name={name}
-              render={({ field, fieldState }) => (
-                <StructuredContentField
-                  label={label}
-                  value={field.value ?? []}
-                  onChange={field.onChange}
-                  disabled={pending}
-                  invalid={fieldState.invalid}
-                />
-              )}
-            />
+          ).map(([items, label, details, detailsLabel]) => (
+            <div key={items} className="space-y-4 rounded-md border p-4">
+              <Controller
+                control={form.control}
+                name={items}
+                render={({ field }) => (
+                  <TagInput
+                    id={`trip-${items}`}
+                    label={label}
+                    hint={tripHints[items]}
+                    value={Array.isArray(field.value) ? field.value : []}
+                    onChange={field.onChange}
+                    suggestions={suggestions[items]}
+                    disabled={pending}
+                  />
+                )}
+              />
+              <Controller
+                control={form.control}
+                name={details}
+                render={({ field, fieldState }) => (
+                  <StructuredContentField
+                    label={detailsLabel}
+                    value={field.value ?? []}
+                    onChange={field.onChange}
+                    disabled={pending}
+                    invalid={fieldState.invalid}
+                  />
+                )}
+              />
+            </div>
           ))}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-3">

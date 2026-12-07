@@ -42,6 +42,7 @@ import {
   unpublishTripAction,
 } from "./trip-review.actions";
 import { TripForm, type TripSubmission } from "./trip-form";
+import { uploadTripImages } from "./trip-image-upload";
 import { stopTypeLabels } from "./trip-stops-field";
 
 type SortField = TripListQuery["sortBy"];
@@ -143,15 +144,32 @@ export function TripContainer({
         : "Não foi possível concluir a operação.",
     );
   const save = useMutation({
-    mutationFn: async (data: TripSubmission) => {
+    mutationFn: async ({
+      data,
+      images,
+    }: {
+      data: TripSubmission;
+      images: File[];
+    }) => {
       if (editing) {
         await updateTripAction({ id: editing.id, ...data });
-      } else {
-        await createTripAction(data);
+        return [];
       }
+      const tripId = await createTripAction(data);
+      return uploadTripImages(tripId, images);
     },
-    onSuccess: async () => {
-      toast.success(editing ? "Passeio atualizado." : "Passeio cadastrado.");
+    onSuccess: async (failures) => {
+      if (failures.length) {
+        toast.warning(
+          "Passeio cadastrado, mas algumas imagens não foram enviadas.",
+          {
+            description: `${failures.map(({ name, message }) => `${name}: ${message}`).join("; ")}. Confira as imagens em Editar antes de tentar novamente.`,
+            duration: Infinity,
+          },
+        );
+      } else {
+        toast.success(editing ? "Passeio atualizado." : "Passeio cadastrado.");
+      }
       setFormOpen(false);
       setEditing(undefined);
       setDuplicating(undefined);
@@ -426,7 +444,7 @@ export function TripContainer({
               return id;
             }}
             pending={save.isPending}
-            onSubmit={(data) => save.mutate(data)}
+            onSubmit={(data, images) => save.mutate({ data, images })}
             onCancel={() => {
               setFormOpen(false);
               setEditing(undefined);

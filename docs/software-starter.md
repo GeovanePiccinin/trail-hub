@@ -90,6 +90,9 @@ Itens inclusos e não inclusos são listas (chips). As sugestões vêm de
 em tempo de execução e recarregado quando o arquivo muda, somadas aos itens
 já usados pela organização. Edite o arquivo sem recompilar nem alterar o banco.
 Pagamento também usa chips (`paymentConditions` no catálogo).
+No formulário, as datas de início e fim incluem horários opcionais de saída e
+retorno, respectivamente. Registros anteriores com datas de saída ou retorno
+diferentes são preservados até a alteração dos campos correspondentes.
 
 Cada campo do formulário tem uma dica (tooltip). O passeio tem paradas
 (embarque, desembarque e parada, com horário), guias (feature `guide`, com
@@ -104,8 +107,10 @@ para `NOT_SUBMITTED` e despublica se estava publicado. O sino no cabeçalho most
 os ADMINs os passeios a aprovar (`/reviews`) e aos organizadores os recusados,
 calculados do status atual, sem tabela de notificações.
 
-Imagens do passeio (JPEG, PNG ou WebP, até 5 MB, no máximo 10, com capa) são
-enviadas na edição por `POST /api/trips/[id]/images` e lidas por
+Imagens do passeio (JPEG, PNG ou WebP, até 5 MB, no máximo 10, com capa) podem
+ser selecionadas no cadastro e são enviadas após salvar o passeio; falhas são
+informadas e podem ser corrigidas na edição. Na edição, o envio usa
+`POST /api/trips/[id]/images` e a leitura usa
 `GET /api/trip-images/[id]`, ambos com autorização no servidor. O tipo é
 detectado pelo conteúdo. O armazenamento fica atrás de `src/lib/storage`: em
 desenvolvimento usa a pasta `.storage/` (ignorada pelo git; altere com

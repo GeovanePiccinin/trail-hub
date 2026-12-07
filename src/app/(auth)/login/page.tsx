@@ -32,7 +32,7 @@ export default function LoginPage() {
         redirect: false,
       });
 
-      if (!result?.ok) {
+      if (!result?.ok || result.error) {
         setError("E-mail ou senha inválidos.");
         return;
       }

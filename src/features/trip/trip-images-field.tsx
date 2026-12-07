@@ -14,6 +14,7 @@ import {
   setTripImageCoverAction,
   updateTripImageAltAction,
 } from "./trip-image.actions";
+import { uploadTripImage } from "./trip-image-upload";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -56,28 +57,28 @@ export function TripImagesField({
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setUploading(true);
-    for (const file of Array.from(files)) {
-      if (file.size > MAX_BYTES) {
-        toast.error(`${file.name}: a imagem deve ter até 5 MB.`);
-        continue;
+    try {
+      for (const file of Array.from(files)) {
+        if (file.size > MAX_BYTES) {
+          toast.error(`${file.name}: a imagem deve ter até 5 MB.`);
+          continue;
+        }
+        try {
+          await uploadTripImage(tripId, file);
+        } catch (error) {
+          toast.error(
+            error instanceof Error
+              ? `${file.name}: ${error.message}`
+              : `${file.name}: não foi possível enviar a imagem.`,
+          );
+          break;
+        }
       }
-      const body = new FormData();
-      body.append("file", file);
-      const response = await fetch(`/api/trips/${tripId}/images`, {
-        method: "POST",
-        body,
-      });
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        toast.error(data?.error ?? "Não foi possível enviar a imagem.");
-        break;
-      }
+    } finally {
+      if (inputRef.current) inputRef.current.value = "";
+      setUploading(false);
+      await refresh();
     }
-    if (inputRef.current) inputRef.current.value = "";
-    setUploading(false);
-    await refresh();
   }
 
   const items = images.data ?? [];
